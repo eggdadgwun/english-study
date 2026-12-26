@@ -60,7 +60,7 @@
     const paint = () => { const b = live(); if (!b) return; b.querySelectorAll('.sent').forEach(s => s.classList.toggle('now', rd.playing && +s.dataset.s === rd.i)); b.querySelector('[data-rd=play]').textContent = rd.playing ? '⏸ ' + T('멈춤', 'Pause') : '🔊 ' + (rd.i ? T('이어서 듣기', 'Continue') : T('읽어 주기', 'Listen')); };
     const from = i => {
       rd.i = Math.max(0, Math.min(list.length - 1, i)); rd.playing = true; paint();
-      TTS.speak(list, rd.i, { at: k => { rd.i = k; paint(); }, end: () => { const u = unit(rd.pid); if (u) mark(rd.pid, 'l', 1); rd.i = 0; rd.playing = false; paint(); }, fail: () => { rd.playing = false; paint(); const b = live(); if (b) b.querySelector('[data-rd=tip]').textContent = T('소리를 낼 수 없어요. 다른 음성을 고르거나 Edge로 열어 보세요.', 'No sound available. Choose another voice or open the app in Edge.'); } });
+      TTS.speak(list, rd.i, { at: k => { rd.i = k; paint(); }, end: () => { if (unit(rd.pid.split('.')[0])) mark(rd.pid, 'l', 1); rd.i = 0; rd.playing = false; paint(); }, fail: () => { rd.playing = false; paint(); const b = live(); if (b) b.querySelector('[data-rd=tip]').textContent = T('소리를 낼 수 없어요. 다른 음성을 고르거나 Edge로 열어 보세요.', 'No sound available. Choose another voice or open the app in Edge.'); } });
     };
     get('play').onclick = () => { if (rd.playing) { hush(); paint(); } else from(rd.i); };
     get('prev').onclick = () => from(rd.i - 1); get('next').onclick = () => from(rd.i + 1); get('again').onclick = () => from(rd.i);
@@ -89,8 +89,9 @@
   const totals = () => Object.values(me().stats).reduce((a, s) => ({ n: a.n + s.total, r: a.r + s.right }), { n: 0, r: 0 });
   const xp = () => { const t = totals(); return t.r * 10 + (t.n - t.r) * 2 + me().essays.length * 50; };
   const streak = () => { let n = 0; const d = new Date(), days = me().days; if (!days[dayKey(d)]) d.setDate(d.getDate() - 1); while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; };
-  const got = id => { const u = me().unit[id] || {}; return [u.l, u.best >= 80, u.w]; };
-  const stars = id => got(id).map((x, i) => '<b class="' + (x ? 'on' : '') + '" title="' + [T('지문 끝까지 듣기', 'Listen to the end'), T('문제 80점', 'Score 80 or more'), T('글쓰기 완성', 'Finish the writing')][i] + '">★</b>').join('');
+  const got = id => { const d = me().unit, s = MS.sets(unit(id)).map(x => d[x.id] || {}); return [s.some(x => x.l), s.some(x => x.best >= 75), (d[id] || {}).w]; };
+  const solved = id => MS.sets(unit(id)).filter(x => (me().unit[x.id] || {}).best >= 75).length;
+  const stars = id => got(id).map((x, i) => '<b class="' + (x ? 'on' : '') + '" title="' + [T('지문 끝까지 듣기', 'Listen to the end'), T('문제 75점', 'Score 75 or more'), T('글쓰기 완성', 'Finish the writing')][i] + '">★</b>').join('');
 
   let grade = 7;
   const gradeTabs = () => '<div class="tabs grades">' + GRADES.map(g => '<button data-grade="' + g + '" class="' + (g === grade ? 'on' : '') + '">G' + g + '</button>').join('') + '</div>';
@@ -100,30 +101,34 @@
   function home() {
     const n = me().days[today()] || 0, x = xp();
     app.innerHTML = '<section class="hero">' + A.owl(n >= 20 ? 'cheer' : 'happy') + '<div><div class="bubble">' + (n >= 20 ? T('오늘 목표 달성! 정말 멋져요 🎉', 'Goal reached today! 🎉') : n ? T((20 - n) + '점만 더 하면 오늘 목표예요. 글쓰기 한 편은 10점!', (20 - n) + ' points to today’s goal. One piece of writing is worth 10!') : T('안녕! 오늘은 어떤 글을 만나 볼까?', 'Hi! What shall we read today?')) + '</div><div class="chips"><span>⭐ Lv.' + (Math.floor(x / 200) + 1) + '</span><span>✨ ' + x + ' XP</span><span>🔥 ' + streak() + T('일', ' days') + '</span></div></div><div class="ring" style="--p:' + Math.min(100, n * 5) + '"><span>' + n + '<small>/20</small></span></div></section>' + gradeTabs() +
-      '<h3 class="ribbon">' + course(grade) + '</h3><p class="muted small">' + esc(cname(grade)) + '</p><div class="units">' + MS.units.filter(u => u.g === grade).map((u, i) => '<a class="unit" href="#/unit/' + u.id + '"><em>0' + (i + 1) + '</em>' + emoji(u.icon) + '<strong>' + fmt(u.title) + '</strong>' + (db.lang === 'ko' ? '<small>' + esc(u.title.en) + '</small>' : '') + '<span class="stars">' + stars(u.id) + '</span></a>').join('') + '</div>' +
+      '<h3 class="ribbon">' + course(grade) + '</h3><p class="muted small">' + esc(cname(grade)) + '</p><div class="units">' + MS.units.filter(u => u.g === grade).map((u, i) => '<a class="unit" href="#/unit/' + u.id + '"><em>0' + (i + 1) + '</em>' + emoji(u.icon) + '<strong>' + fmt(u.title) + '</strong>' + (db.lang === 'ko' ? '<small>' + esc(u.title.en) + '</small>' : '') + '<span class="stars">' + stars(u.id) + '</span><small>📖 ' + T('지문 ', 'Passages ') + solved(u.id) + '/' + MS.sets(u).length + '</small><span class="bar"><i style="width:' + Math.round(100 * solved(u.id) / MS.sets(u).length) + '%"></i></span></a>').join('') + '</div>' +
       (grade === 10 ? '<a class="card banner" href="#/mock"><b>🎯 ' + T('OSSLT 실전 모듈', 'OSSLT practice') + '</b><br>' + T('실제와 같은 문항 수와 시간으로 연습해요 →', 'Practise with the real question count and timing →') + '</a>' : '') + (grade === 12 ? '<a class="card banner" href="#/write/apply"><b>🎓 ' + T('대학 지원 짧은 글', 'University application writing') + '</b><br>' + T('같은 글틀로 지원서 글을 연습해요 →', 'Use the same frames for applications →') + '</a>' : '') +
       (grade === 11 ? '<p class="muted small">' + T('11학년 필수 영어로 NBE3U와 ENG3U 중 무엇을 듣는지는 학교 과목 안내에서 확인하세요. 수업에서는 First Nations, Métis, Inuit 작가의 작품을 직접 읽습니다.', 'Check your school’s course calendar to see whether NBE3U or ENG3U is your Grade 11 English credit. In class, you will read works by First Nations, Métis and Inuit authors.') + '</p>' : '');
     onGrade(home);
   }
 
   /* ---------- 단원 / unit ---------- */
-  let tab = 'concept', lastUnit = '';
+  let tab = 'concept', lastUnit = '', at = 0;
+  const KINDS = { info: ['정보 글', 'Information'], story: ['이야기', 'Story'], news: ['뉴스', 'News report'], poem: ['시·희곡', 'Poetry and drama'], dialogue: ['대화', 'Dialogue'], letter: ['편지', 'Letter'], essay: ['에세이', 'Essay'], narrative: ['실화 형식', 'Personal narrative'] };
   function unitView(id) {
     const u = unit(id); if (!u) return home();
-    if (lastUnit !== id) { tab = 'concept'; lastUnit = id; }
+    if (lastUnit !== id) { tab = 'concept'; lastUnit = id; at = 0; }
     if (tab !== 'read') hush();
-    const info = me().unit[id] || {}, back = '#/unit/' + id;
+    const sets = MS.sets(u), set = sets[at], info = me().unit[set.id] || {}, back = '#/unit/' + id;
+    const picker = '<div class="picker">' + sets.map((s, i) => { const d = me().unit[s.id] || {}; return '<button data-at="' + i + '" class="' + (i === at ? 'on' : '') + '"' + (i === at ? ' aria-current="true"' : '') + '><small>' + T('지문 ', 'Passage ') + (i + 1) + ' · ' + T(...KINDS[s.passage.kind]) + (d.l ? ' 🎧' : '') + (d.best >= 75 ? ' ⭐' : '') + '</small><b lang="en">' + esc(s.passage.title.replace(/ \(.*\)$/, '')) + '</b></button>'; }).join('') + '</div>';
     let html = '';
     if (tab === 'concept') html = u.topics.map((t, i) => '<section class="card concept"><h4><span class="num">' + (i + 1) + '</span>' + fmt(t.h) + '</h4>' + t.body.map(b => '<p>' + fmt(b) + '</p>').join('') + t.ex.map(e => '<div class="ex">' + en(e) + '</div>').join('') + '</section>').join('') + '<button class="primary wide" data-tab="read">📖 ' + T('지문 읽고 듣기', 'Read and listen') + ' →</button>';
-    if (tab === 'read') html = readerView(id) + '<section class="card"><h4>🔤 ' + T('이 지문의 단어', 'Words') + '</h4><p class="muted">' + T('뜻을 먼저 떠올린 뒤 눌러 보세요.', 'Recall the meaning, then tap to check.') + '</p>' + wordCards(u.words) + '</section><button class="primary wide" data-tab="quiz">🎯 ' + T('문제 풀기', 'Answer questions') + ' →</button>';
-    if (tab === 'quiz') html = '<section class="card center">' + A.trophy(info.best >= 90 ? 3 : info.best >= 80 ? 2 : info.best >= 60 ? 1 : 0) + '<h4>' + T('지문 문제 ' + u.qs.length + '개', u.qs.length + ' questions on the passage') + '</h4><p>' + LEVELS.map((l, i) => T(...l) + ' ' + u.qs.filter(q => q.level === i).length).join(' · ') + '</p>' + (info.best !== undefined ? '<p>' + T('최고 점수', 'Best score') + ': <b>' + info.best + '</b></p>' : '') + '<div class="actions mid"><button class="primary" id="practice">' + T('연습 (바로 해설)', 'Practice (instant feedback)') + '</button><button id="test">⏱ ' + T('시험 (12분)', 'Test (12 min)') + '</button></div></section>';
+    if (tab === 'read') html = picker + readerView(set.id) + '<section class="card"><h4>🔤 ' + T('이 지문의 단어', 'Words') + '</h4><p class="muted">' + T('뜻을 먼저 떠올린 뒤 눌러 보세요.', 'Recall the meaning, then tap to check.') + '</p>' + wordCards(set.words) + '</section><button class="primary wide" data-tab="quiz">🎯 ' + T('문제 풀기', 'Answer questions') + ' →</button>';
+    if (tab === 'quiz') html = picker + '<section class="card center">' + A.trophy(info.best >= 90 ? 3 : info.best >= 80 ? 2 : info.best >= 60 ? 1 : 0) + '<h4>' + en(set.passage.title) + ' · ' + T('문제 ' + set.qs.length + '개', set.qs.length + ' questions') + '</h4><p>' + LEVELS.map((l, i) => [T(...l), set.qs.filter(q => q.level === i).length]).filter(x => x[1]).map(x => x.join(' ')).join(' · ') + '</p>' + (info.best !== undefined ? '<p>' + T('최고 점수', 'Best score') + ': <b>' + info.best + '</b></p>' : '') + '<div class="actions mid"><button class="primary" id="practice">' + T('연습 (바로 해설)', 'Practice (instant feedback)') + '</button><button id="test">⏱ ' + T('시험 (' + (at ? 8 : 12) + '분)', 'Test (' + (at ? 8 : 12) + ' min)') + '</button></div></section>' + (at < sets.length - 1 ? '<button class="wide" id="more">📖 ' + T('다음 지문 읽기', 'Read the next passage') + ' →</button>' : '');
     if (tab === 'write') html = writeCard({ id: 'u-' + id, frame: u.task.frame, q: u.task.q, model: u.model, pid: id });
     app.innerHTML = '<a href="#/" class="back">← ' + T('단원 목록', 'All units') + '</a><div class="unithead">' + emoji(u.icon) + '<div><small>' + course(u.g) + '</small><h2>' + fmt(u.title) + '</h2>' + (db.lang === 'ko' ? '<p class="muted small">' + esc(u.title.en) + '</p>' : '') + '<span class="stars">' + stars(id) + '</span></div></div><div class="tabs">' + [['concept', '💡', T('개념', 'Concepts')], ['read', '🎧', T('지문', 'Passage')], ['quiz', '🎯', T('문제', 'Questions')], ['write', '✍️', T('글쓰기', 'Writing')]].map(([k, i, n]) => '<button data-tab="' + k + '" class="' + (k === tab ? 'on' : '') + '">' + i + ' ' + n + '</button>').join('') + '</div>' + html;
     click('[data-tab]', b => { tab = b.dataset.tab; unitView(id); window.scrollTo(0, 0); });
     bindReader(); bindWords();
-    const get = () => u.qs.map(deal);
-    on('practice', () => start(get(), { title: u.title, back, again: get, unitId: id }));
-    on('test', () => start(get(), { title: u.title, back, again: get, unitId: id, minutes: 12 }));
+    click('[data-at]', b => { at = +b.dataset.at; unitView(id); });
+    on('more', () => { at++; tab = 'read'; unitView(id); window.scrollTo(0, 0); });
+    const get = () => set.qs.map(deal);
+    on('practice', () => start(get(), { title: u.title, back, again: get, unitId: set.id }));
+    on('test', () => start(get(), { title: u.title, back, again: get, unitId: set.id, minutes: at ? 8 : 12 }));
   }
   const wordCards = list => '<div class="words">' + list.map(w => '<details class="word"><summary><span lang="en">' + esc(w.w) + '</span><button data-say="' + esc(w.w) + '" aria-label="' + T('발음 듣기', 'Hear it') + '">🔊</button></summary><p><b>' + esc(w.ko) + '</b></p><p class="muted small" lang="en">' + esc(w.en) + '</p></details>').join('') + '</div>';
   const bindWords = () => click('[data-say]', (b, e) => { e.preventDefault(); e.stopPropagation(); say(b.dataset.say); });
@@ -238,11 +243,11 @@
     const O = MS.osslt, best = k => me().exams[k] === undefined ? '' : ' · ' + T('최고 ', 'Best ') + me().exams[k];
     const A1 = () => [...O.news.qs, ...O.info.qs].map(deal).concat({ id: 'os-r', write: 'response', q: O.response.q, model: O.response.model, pid: 'os-news', src: 'os-news' }, O.writingA.qs.map(deal));
     const B1 = () => [...O.dialogue.qs, ...O.narrative.qs, ...O.writingB.qs].map(deal).concat({ id: 'os-e', write: 'opinion', q: O.essay.q, model: O.essay.model });
-    const exam = () => MS.units.filter(u => u.g === grade).flatMap(u => u.qs.map(deal));
+    const exam = () => MS.units.filter(u => u.g === grade).flatMap(u => { const s = MS.shuffle(MS.sets(u))[0]; return s.qs.filter(q => q.pid).concat(u.qs.filter(q => !q.pid)).map(deal); });
     app.innerHTML = hero('think', T('실전처럼! 시간을 재고 제출 후 채점해요.', 'Just like the real thing: timed and graded on submit.')) +
       '<section class="card"><h4>🎯 ' + T('OSSLT 실전 연습 (10학년)', 'OSSLT practice test (Grade 10)') + '</h4><p>' + T('실제 시험은 읽기 23문항, 쓰기 12문항, 뉴스 기사에 대한 100단어 답 1개, 최대 500단어 의견 에세이 1개예요. 이 연습도 문항 수와 시간이 같아요. 실제 시험에는 끌어 놓기 같은 문항과 채점하지 않는 시험용 문항도 있어요.', 'The real test has 23 reading items, 12 writing items, one 100-word response to a news report and one opinion essay of up to 500 words. This practice uses the same counts and timing. The real test also has formats such as drag-and-drop, and unscored trial items.') + '</p><div class="sets"><button data-os="A"><b>Session A</b><small>65' + T('분', ' min') + best('os-A') + '</small></button><button data-os="B"><b>Session B</b><small>75' + T('분', ' min') + best('os-B') + '</small></button></div></section>' +
       '<section class="card"><h4>🧩 ' + T('OSSLT 부분 연습', 'OSSLT skill practice') + '</h4><div class="sets">' + parts.map(p => '<button data-part="' + p.id + '"><b>' + p.icon + ' ' + fmt(p.title) + '</b><small>' + p.qs.length + T('문항', ' items') + '</small></button>').join('') + '</div><div class="actions">' + ['news', 'response', 'opinion', 'summary'].map(k => '<a class="btn" href="#/write/' + k + '">' + MS.frames[k].icon + ' ' + fmt(MS.frames[k].name) + '</a>').join('') + '</div></section>' +
-      '<section class="card"><h4>📝 ' + T('학년 종합 시험', 'Grade exam') + '</h4>' + gradeTabs() + '<button class="primary wide" id="gx">' + course(grade) + ' · ' + exam().length + T('문항 · 40분', ' questions · 40 min') + best('g' + grade) + '</button></section><p class="muted small"><a href="https://www.eqao.com/the-assessments/osslt/" target="_blank" rel="noopener noreferrer">' + T('EQAO 공식 연습 시험과 안내', 'Official EQAO practice test and guide') + '</a></p>';
+      '<section class="card"><h4>📝 ' + T('학년 종합 시험', 'Grade exam') + '</h4>' + gradeTabs() + '<button class="primary wide" id="gx">' + course(grade) + ' · ' + T('단원마다 지문 하나씩 무작위 · 40분', 'one random passage per unit · 40 min') + best('g' + grade) + '</button></section><p class="muted small"><a href="https://www.eqao.com/the-assessments/osslt/" target="_blank" rel="noopener noreferrer">' + T('EQAO 공식 연습 시험과 안내', 'Official EQAO practice test and guide') + '</a></p>';
     onGrade(mock);
     click('[data-os]', b => { const s = b.dataset.os, get = s === 'A' ? A1 : B1; start(get(), { title: MS.L('OSSLT 세션 ' + s, 'OSSLT Session ' + s), back: '#/mock', again: get, minutes: s === 'A' ? 65 : 75, exam: 'os-' + s, osslt: true }); });
     click('[data-part]', b => { const p = place(b.dataset.part), get = () => p.qs.map(deal); start(get(), { title: p.title, back: '#/mock', again: get }); });
@@ -251,7 +256,7 @@
 
   /* ---------- 카드 / flashcards ---------- */
   let deck = 'terms', queue = [], flip = false;
-  const deckOf = k => k === 'terms' ? MS.terms.map(t => ({ key: 't:' + t.w, w: t.w, ko: t.ko, d: t.d, ex: t.ex })) : MS.units.filter(u => u.g === +k).flatMap(u => u.words.map(w => ({ key: 'w:' + w.w, w: w.w, ko: w.ko, d: MS.L(w.en, w.en) })));
+  const deckOf = k => k === 'terms' ? MS.terms.map(t => ({ key: 't:' + t.w, w: t.w, ko: t.ko, d: t.d, ex: t.ex })) : [...new Map(MS.units.filter(u => u.g === +k).flatMap(u => MS.sets(u)).flatMap(s => s.words).map(w => ['w:' + w.w, { key: 'w:' + w.w, w: w.w, ko: w.ko, d: MS.L(w.en, w.en) }])).values()];
   const deal2 = () => { const k = me().known; queue = MS.shuffle(deckOf(deck).filter(c => !k[c.key])); flip = false; };
   function cards(fresh) {
     if (fresh !== false) deal2();

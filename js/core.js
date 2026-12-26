@@ -67,7 +67,15 @@
     u.qs.forEach(q => { q.unit = u.id; if (q.level < 3) q.pid = u.id; MS.items[q.id] = q; });
     return u;
   };
-  MS.add = text => text.split(/\n(?=@ )/).filter(s => s.trim()).forEach(t => MS.units.push(read(t.trim())));
+  MS.add = text => text.split(/\n(?=@ )/).filter(s => s.trim()).forEach(t => MS.units.push(read(t.trim(), { more: [] })));
+  /* 추가 지문: "+ 단원 id" 뒤에 P, Q, W. 지문 id 는 g7u1.2 처럼 단원 뒤에 번호가 붙음 */
+  MS.addMore = text => text.split(/\n(?=\+ )/).filter(s => s.trim()).forEach(t => {
+    const [head, ...rest] = t.trim().split('\n'), u = MS.unit(head.slice(2).trim());
+    const s = read(rest.join('\n'), { id: u.id + '.' + (u.more.length + 2) });
+    s.qs.forEach(q => { q.unit = u.id; }); u.more.push(s);
+  });
+  /* 단원의 지문 묶음 전체. 첫 지문은 단원 자체 */
+  MS.sets = u => [u, ...u.more];
   MS.unit = id => MS.units.find(u => u.id === id);
   Object.assign(MS, { L, two, shuffle, sentences, passage, read });
 })(typeof window !== 'undefined' ? window : globalThis);

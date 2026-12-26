@@ -160,3 +160,5 @@ blockquote{font-family:Georgia,serif;font-size:1.12em;margin:10px 0;padding:6px 
 .flash{min-height:260px;text-align:center}.flash strong{display:block;font-size:2em}.flash b{font-size:1.2em}.sol{margin-top:8px}.sets small{color:var(--muted)}
 .meter{grid-template-columns:130px 1fr 44px}
 @media(max-width:480px){nav{gap:2px}nav a{font-size:.7em;padding:4px 0}}
+.picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}.picker button{text-align:left;padding:8px 12px;line-height:1.35}.picker small{display:block;color:var(--muted);font-size:.78em}.picker .on{border-color:var(--accent);background:#fff0ee}
+@media(max-width:700px){.picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
