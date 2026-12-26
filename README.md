@@ -1,0 +1,43 @@
+# 영어 스터디 · English Study
+
+온타리오(OCDSB) 과목 순서로 만든 Grade 7~12 영어 학습 앱입니다. 설치나 서버 없이 `index.html`을 열면 됩니다. 화면은 한국어와 영어로 바꿀 수 있습니다.
+
+**Microsoft Edge로 여는 것을 권합니다.** Edge에는 자연스러운 영어 음성(Natural)이 들어 있습니다. Chrome은 Google 음성을 씁니다.
+
+| 학년 | 과목 | 단원 |
+|---|---|---|
+| 7, 8 | Language (2023) | 4 + 4 |
+| 9 | ENL1W (2023) | 4 |
+| 10 | ENG2D (2007) + OSSLT | 4 |
+| 11 | NBE3U | 4 |
+| 12 | ENG4U (2007) | 4 |
+
+## 기능
+
+- **단원**: 개념 → 지문 읽고 듣기 → 문제 7개 → 글쓰기
+- **읽어 주기**: 모든 지문. 읽는 문장 표시, 문장을 눌러 그 자리부터 듣기, 반복, 속도, 음성 고르기, 글 가리고 듣기
+- **글쓰기 훈련**: 뉴스 기사 5W1H, 의견 에세이, 요약, 100단어 답, PEEL, 인용문 해석, 대학 지원 짧은 글. 뼈대 채우기 → 합치기 → 자동 점검 → 스스로 채점 → 모범 글
+- **실전 시험**: OSSLT 세션 A(65분)·B(75분), 학년 종합 시험
+- **카드**: 문학 용어 36개, 학년별 단어
+- 오답노트, 내 기록
+
+자동 점검은 규칙으로 고칠 곳을 찾는 도구이며 점수가 아닙니다. AI를 쓰지 않습니다.
+
+## 개인정보
+
+기록과 쓴 글은 이 기기의 브라우저에만 저장됩니다. Edge의 Natural 음성과 Chrome의 Google 음성은 읽을 글(앱의 지문, 단어, 모범 글)을 Microsoft나 Google 서버로 보내 소리로 바꿉니다. 학생이 쓴 글은 기기 안의 음성으로만 읽습니다.
+
+## 파일
+
+- `js/content/*.js` 단원 글과 문제. 쓰는 형식은 `js/core.js` 맨 위에 있습니다.
+- `js/frames.js` 글틀, 글쓰기 과제, 자동 점검 · `js/tts.js` 읽어 주기 · `js/app.js` 화면
+- `tests/test.mjs` 검사: `node tests/test.mjs`
+
+새 버전을 낼 때는 `js/version.js`와 `CHANGELOG.md`의 숫자를 함께 올립니다.
+
+## 근거
+
+- 과목: https://www.dcp.edu.gov.on.ca/en/course-descriptions-and-prerequisites/english
+- OSSLT 형식: https://www.eqao.com/the-assessments/osslt/ 와 EQAO 의 *Unpacking the OSSLT*(2026)
+
+지문과 문제는 새로 쓴 것이며(셰익스피어, 메리 셸리, 퍼시 셸리 등 저작권이 끝난 작품 제외) 교육부, OCDSB, EQAO의 공식 자료가 아닙니다.
