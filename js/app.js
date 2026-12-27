@@ -81,7 +81,7 @@
     document.documentElement.lang = db.lang;
     $('brand').innerHTML = '<img class="logo" src="img/logo.svg" alt=""><span>OntaLab <small>' + T('영어', 'English') + '</small></span>';
     const at = '#/' + ((location.hash || '#/').split('/')[1] || '');
-    $('nav').innerHTML = [['#/', '🏠', T('홈', 'Home')], ['#/write', '✍️', T('글쓰기', 'Write')], ['#/mock', '📝', T('실전 시험', 'Exam')], ['#/cards', '🃏', T('카드', 'Cards')], ['#/wrong', '🔁', T('오답노트', 'Review')], ['#/progress', '🏆', T('내 기록', 'My page')]].map(([h, i, n]) => '<a href="' + h + '"' + (at === h ? ' class="on"' : '') + '><i>' + i + '</i>' + n + '</a>').join('');
+    $('nav').innerHTML = [['#/', 'home', T('홈', 'Home')], ['#/write', 'write', T('글쓰기', 'Write')], ['#/mock', 'test', T('실전 시험', 'Exam')], ['#/cards', 'cards', T('카드', 'Cards')], ['#/wrong', 'again', T('오답노트', 'Review')], ['#/progress', 'cup', T('내 기록', 'My page')]].map(([h, i, n]) => '<a href="' + h + '"' + (at === h ? ' class="on"' : '') + '>' + A.nav(i) + n + '</a>').join('');
     $('me').innerHTML = A.avatar(ava(db.cur));
     $('user').innerHTML = db.users.map((u, i) => '<option value="' + i + '"' + (i === db.cur ? ' selected' : '') + '>' + esc(u.name) + '</option>').join('');
     $('lang').textContent = db.lang === 'ko' ? 'EN' : '한';

@@ -10,7 +10,7 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;b
 #update{width:100%;background:#ffc83d;color:#27304a;font-weight:800}#update[hidden]{display:none}
 nav{display:flex;gap:6px;width:100%}
 nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-size:.82em;border-radius:14px;padding:4px}
-nav a i{display:block;font-style:normal;font-size:1.5em}nav a.on{background:#fff;color:var(--accent);font-weight:800}
+.nico{display:block;width:30px;height:30px;margin:2px auto 1px}nav a.on{background:#fff;color:var(--accent);font-weight:800}
 main{max-width:820px;margin:0 auto;padding:14px 14px 40px}
 a{color:var(--accent)}h2,h3,h4{margin:.3em 0}
 button,select,input,.btn{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 14px}

@@ -61,5 +61,16 @@
 
   const trophy = stars => svg(220, 130, path('M80 24h60v22a30 30 0 0 1 -60 0z', C.ink, C.yellow) + path('M80 30H62q0 24 24 28M140 30h18q0 24 -24 28') + path('M110 76v20M86 108h48l-6 -12h-36z', C.ink, C.orange) + [0, 1, 2].map(i => star(44 + i * 66, i === 1 ? 14 : 92, 14, i < stars ? C.yellow : '#e3e7f0', { stroke: C.ink, 'stroke-width': 2 })).join(''), 'pic trophy');
 
-  Object.assign(MS, { art: { C, svg, rect, circ, path, text, badge, star, arrow, ball, raccoon, avatar, AVATARS, trophy } });
+  /* 위쪽 메뉴 아이콘: 선 그림, 색은 글자색을 따름 (수학 앱과 같은 그림) */
+  const NAV = {
+    home: ['M4 10.6 12 4l8 6.6V18a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18Z', 'M9.5 20.5V16a2.5 2.5 0 0 1 5 0v4.5'],
+    write: ['M4.5 19.5l1-4.6L15.8 4.6a2.1 2.1 0 0 1 3 0l.6.6a2.1 2.1 0 0 1 0 3L9.1 18.5Z', 'M13.6 6.8l3.6 3.6M13.5 20h6'],
+    test: ['M7.5 3.5h6.2L19 8.8v9.2a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18V6a2.5 2.5 0 0 1 2.5-2.5Z', 'M13.5 3.8V7a2 2 0 0 0 2 2h3.2M8.8 14.6l2.2 2.2 4.2-4.4'],
+    cards: ['M10.5 7.5h7A2.5 2.5 0 0 1 20 10v8a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 8 18v-8a2.5 2.5 0 0 1 2.5-2.5Z', 'M4.9 16.2 4 7.6a2.5 2.5 0 0 1 2.2-2.8l7-.8a2.5 2.5 0 0 1 2.2.9M14 11.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3Z'],
+    again: ['M12 4.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15Z', 'M4.8 14.2A7.5 7.5 0 1 0 6.4 7M4.6 4.4v3.4a.8.8 0 0 0 .8.8h3.4M9.6 12.2l1.8 1.8 3.2-3.6'],
+    cup: ['M7.5 4h9v6a4.5 4.5 0 0 1-9 0Z', 'M7.5 5.8H4.8c0 3 .9 4.7 3.2 5M16.500 5.8h2.700c0 3-.9 4.700-3.200 5M12 14.500v3M8.500 20.500h7M9.800 20.500c0-2 .9-3 2.200-3s2.200 1 2.200 3']
+  };
+  const nav = k => '<svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + NAV[k][0] + '" fill="currentColor" fill-opacity=".24"' + (k === 'again' ? ' stroke="none"' : '') + '/><path d="' + NAV[k][1] + '"/></svg>';
+
+  Object.assign(MS, { art: { C, svg, rect, circ, path, text, badge, star, arrow, ball, raccoon, avatar, AVATARS, trophy, nav } });
 })(typeof window !== 'undefined' ? window : globalThis);
