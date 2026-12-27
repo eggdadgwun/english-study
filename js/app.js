@@ -8,7 +8,7 @@
   const GRADES = [7, 8, 9, 10, 11, 12];
 
   /* ---------- 저장 / storage ---------- */
-  const fresh = () => ({ stats: {}, wrong: [], tests: [], days: {}, unit: {}, exams: {}, drafts: {}, essays: [], known: {} });
+  const fresh = () => ({ stats: {}, wrong: [], tests: [], days: {}, unit: {}, exams: {}, drafts: {}, essays: [], known: {}, games: {} });
   let db = { lang: 'ko', cur: 0, users: [{ name: '학생 1', data: fresh() }, { name: '학생 2', data: fresh() }] };
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.users) db = s; } catch (e) { /* 저장소를 못 쓰면 메모리만 사용 */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* ignore */ } };
@@ -392,20 +392,7 @@
   }
 
   /* ---------- 카드 / flashcards ---------- */
-  let deck = 'terms', queue = [], flip = false;
-  const deckOf = k => k === 'terms' ? MS.terms.map(t => ({ key: 't:' + t.w, w: t.w, ko: t.ko, d: t.d, ex: t.ex })) : [...new Map(MS.units.filter(u => u.g === +k).flatMap(u => MS.sets(u)).flatMap(s => s.words).map(w => ['w:' + w.w, { key: 'w:' + w.w, w: w.w, ko: w.ko, d: MS.L(w.en, w.en) }])).values()];
-  const deal2 = () => { const k = me().known; queue = MS.shuffle(deckOf(deck).filter(c => !k[c.key])); flip = false; };
-  function cards(fresh) {
-    if (fresh !== false) deal2();
-    const all = deckOf(deck), known = all.filter(c => me().known[c.key]).length, c = queue[0];
-    app.innerHTML = '<div class="tabs grades"><button data-deck="terms" class="' + (deck === 'terms' ? 'on' : '') + '">🎭 ' + T('문학 용어', 'Literary terms') + '</button>' + GRADES.map(g => '<button data-deck="' + g + '" class="' + (deck === String(g) ? 'on' : '') + '">G' + g + '</button>').join('') + '</div><p class="muted center">' + T('외운 카드 ', 'Known ') + known + ' / ' + all.length + '</p><span class="bar"><i style="width:' + Math.round(100 * known / all.length) + '%"></i></span>' +
-      (c ? '<button class="card flash" id="flip"><strong lang="en">' + esc(c.w) + '</strong>' + (flip ? '<b>' + esc(c.ko) + '</b><p>' + fmt(c.d) + '</p>' + (db.lang === 'ko' && c.d.en !== c.d.ko ? '<p class="muted small" lang="en">' + esc(c.d.en) + '</p>' : '') + (c.ex ? '<p class="ex" lang="en">' + esc(c.ex) + '</p>' : '') : '<span class="muted">' + T('뜻을 떠올린 뒤 눌러 보세요', 'Recall the meaning, then tap') + '</span>') + '</button><div class="actions mid"><button data-say="' + esc(c.w + (flip && c.ex ? '. ' + c.ex : '')) + '">🔊 ' + T('듣기', 'Listen') + '</button>' + (flip ? '<button class="warn" id="later">🔁 ' + T('다시 볼래요', 'Again') + '</button><button class="primary" id="know">✅ ' + T('알아요', 'I know it') + '</button>' : '') + '</div>' : '<section class="card center">' + A.raccoon('cheer') + '<h4>' + T('이 카드를 모두 외웠어요!', 'You know every card!') + '</h4><button id="redo">' + T('처음부터 다시', 'Start over') + '</button></section>');
-    click('[data-deck]', b => { deck = b.dataset.deck; cards(); }); bindWords();
-    on('flip', () => { flip = !flip; cards(false); });
-    on('later', () => { queue.push(queue.shift()); flip = false; cards(false); });
-    on('know', () => { me().known[c.key] = 1; work(1); queue.shift(); flip = false; cards(false); });
-    on('redo', () => { all.forEach(x => delete me().known[x.key]); save(); cards(); });
-  }
+  const cards = MS.cardRoom({ app, T, P, esc, fmt, me, save, work, on, click, say, clock, stop, confetti, GRADES });
 
   function wrong() {
     const w = me().wrong.map(id => MS.items[id]).filter(Boolean);

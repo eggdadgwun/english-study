@@ -78,6 +78,7 @@
   const EASY = 'theme metaphor simile personification hyperbole imagery alliteration mood tone protagonist antagonist narrator climax symbolism foreshadowing'.split(' ');
   /* 뜻이 가까워 함께 내면 헷갈리는 용어 */
   const NEAR = [['theme', 'motif'], ['irony', 'dramatic irony', 'verbal irony'], ['antithesis', 'juxtaposition', 'foil', 'oxymoron', 'paradox'], ['connotation', 'diction'], ['tone', 'mood'], ['symbolism', 'motif'], ['theme', 'thesis']];
+  MS.nearTerms = NEAR;
   const termItem = (t, pool, r) => {
     const close = NEAR.filter(n => n.includes(t.w)).flat(), wrong = mix(pool.filter(x => x.w !== t.w && !close.includes(x.w)), r).slice(0, 3).map(x => x.w);
     return { id: 'xt-' + t.w, level: 0, cat: 'K', q: 'Which term matches this definition? ' + t.d.en, choices: [t.w, ...wrong], answer: 0, explain: L(t.w + ' (' + t.ko + '): ' + t.d.ko, t.w + ': ' + t.d.en) };

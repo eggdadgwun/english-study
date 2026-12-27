@@ -73,6 +73,19 @@ const src = text(MS.passages.g7u1); if (MS.check(src, 'summary', src).every(c =>
 const v = globalThis.APP_VERSION, top = (read('CHANGELOG.md').match(/v(\d+\.\d+\.\d+)/) || [])[1]; if (v !== top) bad('버전', v + ' ≠ ' + top);
 /* 예전 파일과 새 파일이 섞이지 않도록 파일 주소에도 같은 버전 */
 for (const [, f] of read('index.html').matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)) if (!f.endsWith('?v=' + v)) bad('버전', f);
+/* 단어 카드: 모든 카드에 외우는 법과 서로 다른 예문 셋, 게임 문제는 답이 하나 */
+const used = new Set(); let deckSize = 0;
+for (const k of ['terms', 7, 8, 9, 10, 11, 12]) {
+  const pool = MS.cards(k); deckSize += pool.length;
+  for (const c of pool) {
+    used.add(c.w); if (!c.tip) { bad(c.w, '외우는 법 없음'); continue; } both(c.tip, c.w);
+    const ex = c.list().map(e => e.s); if (ex.length !== 3 || new Set(ex).size !== 3) bad(c.w, '예문 ' + ex.length);
+    ex.forEach(s => { plain(s, c.w); if (!c.term && !MS.wordRe(c.w).test(s)) bad(c.w, '예문에 단어 없음: ' + s); });
+    for (const kind of ['mean', 'word', 'fill']) { const q = MS.quizItem(c, pool, kind); if (q.picks.length !== 4 || q.picks[q.answer] !== c || new Set(q.picks.map(x => x.ko)).size !== 4) bad(c.w, '게임 보기'); if (kind === 'fill' && !c.term && !q.s.includes('_____')) bad(c.w, '빈칸 없음'); }
+  }
+}
+MS.tipWords().forEach(w => { if (!used.has(w)) bad(w, '카드에 없는 단어'); });
+console.log('단어 카드 ' + deckSize);
 console.log('단원 ' + MS.units.length + ' · 지문 ' + titles.length + ' · 문제 ' + n + ' · 글쓰기 과제 ' + (MS.prompts.length + MS.units.length + 2) + ' · 시험 세트 ' + SETS.length + ' · 용어 ' + MS.terms.length + ' · 정답이 가장 긴 문제 ' + Math.round(100 * longest.filter(Boolean).length / n) + '%');
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log('모두 통과');
