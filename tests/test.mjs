@@ -79,9 +79,9 @@ for (const k of ['terms', 7, 8, 9, 10, 11, 12]) {
   const pool = MS.cards(k); deckSize += pool.length;
   for (const c of pool) {
     used.add(c.w); if (!c.tip) { bad(c.w, '외우는 법 없음'); continue; } both(c.tip, c.w);
-    const ex = c.list().map(e => e.s); if (ex.length !== 3 || new Set(ex).size !== 3) bad(c.w, '예문 ' + ex.length);
-    ex.forEach(s => { plain(s, c.w); if (!c.term && !MS.wordRe(c.w).test(s)) bad(c.w, '예문에 단어 없음: ' + s); });
-    for (const kind of ['mean', 'word', 'fill']) { const q = MS.quizItem(c, pool, kind); if (q.picks.length !== 4 || q.picks[q.answer] !== c || new Set(q.picks.map(x => x.ko)).size !== 4) bad(c.w, '게임 보기'); if (kind === 'fill' && !c.term && !q.s.includes('_____')) bad(c.w, '빈칸 없음'); }
+    const ex = c.list(); if (ex.length !== 3 || new Set(ex).size !== 3) bad(c.w, '예문 ' + ex.length);
+    ex.forEach(s => { plain(s, c.w); if (!MS.wordRe(c.w).test(s)) bad(c.w, '예문에 단어 없음: ' + s); });
+    for (const kind of ['mean', 'word', 'fill']) { const q = MS.quizItem(c, pool, kind); if (q.picks.length !== 4 || q.picks[q.answer] !== c || new Set(q.picks.map(x => x.ko)).size !== 4) bad(c.w, '게임 보기'); if (kind === 'fill' && !q.s.includes('_____')) bad(c.w, '빈칸 없음'); }
   }
 }
 MS.tipWords().forEach(w => { if (!used.has(w)) bad(w, '카드에 없는 단어'); });

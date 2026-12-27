@@ -1,6 +1,6 @@
 /* 단어 카드: 외우는 법과 예문 / memory tips and examples for the cards
-   쓰는 형식 (js/content/words*.js):  단어 | 외우는 법 // tip | 예문 | 예문
-   예문 셋: 그 단어를 배운 지문의 문장 → 직접 쓴 예문 → 다른 지문의 문장 */
+   쓰는 형식 (js/content/words*.js):  단어 | 외우는 법 // tip | 예문 | 예문 | 예문
+   예문은 셋, 모두 그 단어가 들어간 문장 */
 (function (G) {
   const MS = G.MS, tips = {};
   MS.tips = text => text.trim().split('\n').forEach(l => {
@@ -8,11 +8,11 @@
     if (!tip || tips[w]) throw new Error('외우는 법 줄: ' + l);
     tips[w] = { tip: MS.two(tip), ex };
   });
-  /* 문학 용어의 외우는 법과 예 둘 */
+  /* 문학 용어: 예문 셋(용어가 들어간 문장)과 보기 둘(그 기법이 쓰인 문장) */
   MS.termTips = text => text.trim().split('\n').forEach(l => {
     const [w, tip, ...ex] = l.split(' | ').map(x => x.trim()), t = MS.terms.find(x => x.w === w);
-    if (!t || ex.length !== 2) throw new Error('용어 줄: ' + l);
-    t.tip = MS.two(tip); t.more = ex;
+    if (!t || ex.length !== 5) throw new Error('용어 줄: ' + l);
+    t.tip = MS.two(tip); t.use = ex.slice(0, 3); t.show = ex.slice(3);
   });
   MS.tipOf = w => tips[w];
   MS.tipWords = () => Object.keys(tips);
@@ -28,24 +28,6 @@
   };
   const clean = s => s.toLowerCase().replace(/’/g, "'"), base = w => clean(w).replace(/ \(.*\)/, '');
   MS.wordRe = w => { const [a, ...b] = base(w).split(' '); return new RegExp('(?<![A-Za-z])(' + shapes(a).map(x => x + (b.length ? ' ' + b.join(' ') : '')).sort((x, y) => y.length - x.length).join('|') + ')(?![A-Za-z])', 'i'); };
-  let index = null;
-  const build = () => {
-    index = new Map();
-    MS.units.forEach(u => MS.sets(u).forEach(x => x.passage.paras.forEach(p => p.s.forEach(line => {
-      const n = line.split(/\s+/).length, s = (line.match(/“/g) || []).length === (line.match(/”/g) || []).length ? line : line.replace(/[“”]/g, ''); if (n < 4 || n > 45) return;
-      const o = { s, g: u.g, id: x.id, n }; new Set(clean(s).match(/[a-zé'-]+/g)).forEach(t => { const l = index.get(t); if (l) l.push(o); else index.set(t, [o]); });
-    }))));
-  };
-  /* c: { w, g, from: 그 단어를 배운 지문 id 들 } → [{ s, own }] 셋까지 */
-  MS.examples = c => {
-    if (!index) build();
-    const [a, ...b] = base(c.w).split(' '), re = MS.wordRe(c.w), seen = new Set(), hit = [];
-    shapes(a).forEach(f => (index.get(f) || []).forEach(o => { if (!seen.has(o.s) && (!b.length || re.test(clean(o.s)))) { seen.add(o.s); hit.push(o); } }));
-    const fit = o => Math.abs(o.n - 12) + (o.g > c.g ? 6 * (o.g - c.g) : c.g - o.g), sort = l => l.sort((x, y) => fit(x) - fit(y));
-    const own = sort(hit.filter(o => c.from.includes(o.id))).slice(0, 1).map(o => ({ s: o.s, own: true }));
-    const mine = ((tips[c.w] || {}).ex || []).map(s => ({ s })), rest = mine.length > 1 ? [] : sort(hit.filter(o => !c.from.includes(o.id) && o.n < 29)).map(o => ({ s: o.s }));
-    return own.concat(mine, rest).slice(0, 3);
-  };
   /* 학년 단어 묶음. 같은 단어는 한 장으로 */
   MS.deck = g => { const m = new Map(); MS.units.filter(u => u.g === g).forEach(u => MS.sets(u).forEach(x => x.words.forEach(w => { const o = m.get(w.w); if (o) o.from.push(x.id); else m.set(w.w, { w: w.w, ko: w.ko, en: w.en, g, from: [x.id] }); }))); return [...m.values()]; };
 
@@ -57,11 +39,11 @@
   MS.quizItem = (c, pool, kind) => {
     const others = []; for (const x of MS.shuffle(pool)) { if (!clash(c, x) && !others.some(o => clash(o, x))) others.push(x); if (others.length === 3) break; }
     const picks = MS.shuffle([c, ...others]), item = { c, kind, picks, answer: picks.indexOf(c) };
-    if (kind === 'fill') { const s = MS.shuffle(c.list())[0].s; item.s = c.term ? s : s.replace(MS.wordRe(c.w), '_____'); }
+    if (kind === 'fill') { const s = MS.shuffle(c.list())[0]; item.s = s.replace(new RegExp(MS.wordRe(c.w).source, 'gi'), '_____'); }
     return item;
   };
   /* 카드 한 묶음: 'terms' 또는 학년 */
   MS.cards = k => (k === 'terms'
-    ? MS.terms.map(t => ({ key: 't:' + t.w, w: t.w, ko: t.ko, d: t.d, term: true, tip: t.tip, list: () => [t.ex, ...t.more].map(s => ({ s })) }))
-    : MS.deck(+k).map(w => ({ key: 'w:' + w.w, w: w.w, ko: w.ko, d: MS.L(w.en, w.en), tip: (tips[w.w] || {}).tip, list: () => MS.examples(w) })));
+    ? MS.terms.map(t => ({ key: 't:' + t.w, w: t.w, ko: t.ko, d: t.d, term: true, tip: t.tip, show: t.show, list: () => t.use }))
+    : MS.deck(+k).map(w => ({ key: 'w:' + w.w, w: w.w, ko: w.ko, d: MS.L(w.en, w.en), tip: (tips[w.w] || {}).tip, list: () => (tips[w.w] || { ex: [] }).ex })));
 })(typeof window !== 'undefined' ? window : globalThis);

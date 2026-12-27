@@ -12,10 +12,10 @@
     const keep = (k, v, low) => { const d = me(), b = best(k), up = b === undefined || (low ? v < b : v > b); d.games = d.games || {}; if (up) { d.games[deck + '|' + k] = v; save(); } return up; };
     const pool = () => { const k = all().filter(known); return scope === 'known' && k.length >= 8 ? k : all(); };
     const say1 = (t, big) => '<button class="hear" data-say="' + esc(t) + '" aria-label="' + T('듣기', 'Listen') + '">🔊' + (big ? ' ' + T('듣기', 'Listen') : '') + '</button>';
-    const glow = (c, s) => { if (c.term) return esc(s); const m = MS.wordRe(c.w).exec(s); return m ? esc(s.slice(0, m.index)) + '<mark>' + esc(m[0]) + '</mark>' + esc(s.slice(m.index + m[0].length)) : esc(s); };
+    const glow = (c, s) => { const m = MS.wordRe(c.w).exec(s); return m ? esc(s.slice(0, m.index)) + '<mark>' + esc(m[0]) + '</mark>' + esc(s.slice(m.index + m[0].length)) : esc(s); };
     const tipBox = c => (c.tip ? '<div class="tipbox"><b>🧠 ' + T('이렇게 외워요', 'How to remember it') + '</b><p>' + fmt(c.tip) + '</p></div>' : '');
     const back = c => '<b class="ko">' + esc(c.ko) + '</b><p>' + fmt(c.d) + '</p>' + (T(1, 0) && c.d.en !== c.d.ko ? '<p class="muted small" lang="en">' + esc(c.d.en) + '</p>' : '') + tipBox(c) +
-      '<h5>📝 ' + T('예문', 'Examples') + '</h5><ol class="exs" lang="en">' + c.list().map(e => '<li><span>' + glow(c, e.s) + (e.own ? ' <small class="muted">📖 ' + T('배운 지문', 'from your passage') + '</small>' : '') + '</span>' + say1(e.s) + '</li>').join('') + '</ol>';
+      '<h5>📝 ' + T('예문', 'Examples') + '</h5><ol class="exs" lang="en">' + c.list().map(s => '<li><span>' + glow(c, s) + '</span>' + say1(s) + '</li>').join('') + '</ol>' + (c.show ? '<h5>👀 ' + T('실제로는 이런 모습이에요', 'What it looks like') + '</h5><ul class="looks" lang="en">' + c.show.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '');
 
     const top = () => '<div class="tabs grades decks"><button data-deck="terms" class="' + (deck === 'terms' ? 'on' : '') + '">🎭 ' + T('문학 용어', 'Literary terms') + '</button>' + GRADES.map(n => '<button data-deck="' + n + '" class="' + (deck === String(n) ? 'on' : '') + '">G' + n + '</button>').join('') + '</div>' +
       '<div class="tabs"><button data-room="cards" class="' + (tab === 'cards' ? 'on' : '') + '">📇 ' + T('카드 외우기', 'Learn') + '</button><button data-room="games" class="' + (tab === 'games' ? 'on' : '') + '">🎮 ' + T('게임·시험', 'Games and test') + '</button></div>';
@@ -66,7 +66,7 @@
     /* 문제 하나. 뜻 고르기, 단어 고르기, 빈칸 */
     const ask = q => (q.kind === 'mean' ? '<p class="gq"><strong lang="en">' + esc(q.c.w) + '</strong> ' + say1(q.c.w) + '</p>'
       : q.kind === 'word' ? '<p class="gq"><b>' + esc(mean(q.c)) + '</b></p><p class="muted">' + T('어떤 단어일까요?', 'Which word is it?') + '</p>'
-        : '<p class="gq" lang="en">' + esc(q.s) + '</p><p class="muted">' + (q.c.term ? T('이 예에 맞는 용어는?', 'Which term does this example show?') : T('빈칸의 뜻: ', 'Missing word: ') + esc(mean(q.c))) + '</p>') +
+        : '<p class="gq" lang="en">' + esc(q.s) + '</p><p class="muted">' + T('빈칸의 뜻: ', 'Missing word: ') + esc(mean(q.c)) + '</p>') +
       '<div class="choices">' + q.picks.map((c, i) => '<button data-pick="' + i + '"' + (q.kind === 'mean' ? '' : ' lang="en"') + '><em>' + (i + 1) + '</em><span>' + esc(q.kind === 'mean' ? mean(c) : c.w) + '</span></button>').join('') + '</div>';
     const reveal = (q, i) => { app.querySelectorAll('[data-pick]').forEach((b, k) => { b.disabled = true; if (k === q.answer) b.classList.add('good'); else if (k === i) b.classList.add('bad'); }); };
 
