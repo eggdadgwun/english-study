@@ -165,6 +165,17 @@ blockquote{font-family:Georgia,serif;font-size:1.12em;margin:10px 0;padding:6px 
 .picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}.picker button{text-align:left;padding:8px 12px;line-height:1.35}.picker small{display:block;color:var(--muted);font-size:.78em}.picker .on{border-color:var(--accent);background:#fff0ee}
 @media(max-width:700px){.picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .levels{display:flex;gap:8px;margin:12px 0 0}.levels button{flex:1;padding:8px}.levels small{color:var(--muted)}.levels .on{border-color:var(--accent);background:#fff0ee}
+/* 페이지 목차 */
+.concept>h4,.reader,.card>h4,.card.center,.step label,summary{scroll-margin-top:14px}
+.tocbox{display:flex;flex-direction:column;gap:3px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px;overflow-y:auto;overscroll-behavior:contain}
+.tocbox button{border:0;background:none;box-shadow:none;text-align:left;padding:7px 9px;border-radius:10px;font-size:.94em;line-height:1.45;width:100%;flex:none;transform:none;overflow-wrap:anywhere}.tocbox button:hover{background:#fff0ee}
+.tt{padding:2px 9px 6px}.tocbox .t1{font-weight:800}.tocbox .t1.now{color:var(--accent)}.tsub{margin:0 0 6px 8px;padding-left:6px;border-left:3px solid #f6d5d0}
+.tocbox .t2{display:flex;justify-content:space-between}.t2 small{color:var(--muted)}.tocbox .t2.now{background:#fff0ee;font-weight:800}
+.tin{margin:2px 0 6px 10px}.tocbox .t3{font-size:.88em;padding:5px 8px;color:#4a5578}.tocbox .t3.in{padding-left:22px}.tocbox .t3.now{background:#fff1c2;color:#6e4300;font-weight:800}.tocbox .up{border-top:2px solid var(--line);border-radius:0;margin-top:4px;color:#4a5578}
+@media(min-width:1080px){main:has(.toc){position:relative;max-width:1140px;padding-right:322px}.toc{position:absolute;right:14px;top:14px;bottom:40px;width:290px}.tocbtn{display:none}.tocbox{position:sticky;top:14px;max-height:calc(100vh - 28px)}}
+@media(max-width:1079px){main:has(.toc){padding-bottom:96px}.tocbtn{position:fixed;right:14px;bottom:14px;z-index:21;background:var(--ink);color:#fff;border-color:var(--ink);border-radius:30px;padding:12px 18px;font-weight:800;box-shadow:0 4px 14px rgba(39,48,74,.35)}.tocbox{display:none}.toc.open{position:fixed;inset:0;z-index:20;background:rgba(39,48,74,.45)}.toc.open .tocbox{display:flex;position:absolute;right:10px;bottom:76px;width:min(440px,calc(100vw - 20px));max-height:calc(100vh - 110px)}.tocbox button{padding:10px}}
+.tabs [data-tab]{word-break:keep-all}.tabs [data-tab] i{font-style:normal}@media(max-width:560px){.tabs [data-tab]{font-size:.82em;padding:6px 2px}.tabs [data-tab] i{display:block;font-size:1.3em}}
+@media print{.toc{display:none}}
 /* 시험지 */
 .xrow{border-top:2px solid var(--line);margin-top:12px;padding-top:10px}.xrow h5{margin:0;font-size:1.05em}.xunits,.how{margin-top:10px}.xunits summary,.how summary{cursor:pointer;font-weight:700}
 .sets:has([data-form]){grid-template-columns:repeat(3,minmax(0,1fr))}.sets button[data-form]:nth-child(n){flex-direction:column;align-items:center;gap:0;grid-column:auto;padding:8px 4px}
