@@ -249,7 +249,7 @@
     read: ['Reading', 'Read the passage and answer the questions. Use evidence from the passage in your written answers.'], sight: ['Sight Passage', 'You have not seen this passage before. Read it carefully, and answer the questions in complete sentences.']
   };
   const paperKey = s => MS.examCode(s) + '|' + s.n, level4 = v => (v >= 80 ? 4 : v >= 70 ? 3 : v >= 60 ? 2 : v >= 50 ? 1 : 0);
-  const forms = s => ['0', '1', ''].map(n => { const b = n === '' ? undefined : me().exams[MS.examCode(s) + '|' + n]; return '<button data-form="' + [s.type, s.g, s.id || '', n].join('|') + '"' + (b >= 80 ? ' class="full"' : '') + '><b>' + (n === '' ? '🎲' : T((+n + 1) + '회', 'Form ' + 'AB'[n])) + '</b><small>' + (n === '' ? T('랜덤', 'Random') : b === undefined ? T('도전!', 'Try it!') : (b >= 80 ? '⭐ ' : '') + T('최고 ', 'Best ') + b + '%') + '</small></button>'; }).join('');
+  const forms = s => Array.from({ length: MS.FORMS[s.type] }, (_, n) => String(n)).concat('').map(n => { const b = n === '' ? undefined : me().exams[MS.examCode(s) + '|' + n]; return '<button data-form="' + [s.type, s.g, s.id || '', n].join('|') + '"' + (b >= 80 ? ' class="full"' : '') + '><b>' + (n === '' ? '🎲' : T((+n + 1) + '회', 'Form ' + MS.formName(n))) + '</b><small>' + (n === '' ? T('랜덤', 'Random') : b === undefined ? T('도전!', 'Try it!') : (b >= 80 ? '⭐ ' : '') + T('최고 ', 'Best ') + b + '%') + '</small></button>'; }).join('');
   const bindForms = back => click('[data-form]', b => { const [type, g, id, n] = b.dataset.form.split('|'); startPaper({ type, g: +g, id: id || undefined, n: n === '' ? null : +n }, back); });
   const about = s => { const p = MS.examPaper(Object.assign({}, s, { n: 0 })), sum = k => p.parts.reduce((a, x) => a + (x[k] || []).filter(q => !q.quality).length, 0), mc = sum('items'), essay = p.parts.find(x => x.essays), total = MS.examSum(MS.examTally(p))[1]; return p.minutes + T('분 · ', ' min · ') + (mc ? T('객관식 ' + mc + ' · ', mc + ' multiple choice · ') : '') + T('서술형 ' + sum('tasks') + ' · ', sum('tasks') + ' written · ') + (essay.para ? T('문단 쓰기 1', '1 paragraph') : T('에세이 1', '1 essay')) + ' · ' + T('총 ' + total + '점', total + ' marks'); };
 
@@ -268,7 +268,7 @@
     if (draft() && !confirm(T('풀던 시험이 있어요. 새로 시작하면 그 답은 지워져요. 새로 시작할까요?', 'You have an unfinished test. Starting a new one deletes it. Start anyway?'))) return;
     stop(); reset();
     const p = MS.examPaper(spec), rnd = spec.n === null, name = spec.id ? unit(spec.id).title : null, es = p.parts.find(x => x.essays).essays;
-    const title = l => (l === 'ko' ? (name ? name.ko : course(spec.g)) + ' ' + TYPE[spec.type].ko + (rnd ? ' (랜덤)' : ' ' + (spec.n + 1) + '회') : (name ? name.en : course(spec.g)) + ': ' + TYPE[spec.type].en + (rnd ? '' : ', Form ' + 'AB'[spec.n]));
+    const title = l => (l === 'ko' ? (name ? name.ko : course(spec.g)) + ' ' + TYPE[spec.type].ko + (rnd ? ' (랜덤)' : ' ' + (spec.n + 1) + '회') : (name ? name.en : course(spec.g)) + ': ' + TYPE[spec.type].en + (rnd ? '' : ', Form ' + MS.formName(spec.n)));
     session = { spec, back, paper: p, state: 'write', title: MS.L(title('ko'), title('en')), mc: {}, text: {}, pts: {}, rate: {}, choice: es.length === 1 ? 0 : null, end: Date.now() + p.minutes * 60000 };
     saveDraft(); go('#/play');
   }

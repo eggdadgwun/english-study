@@ -34,23 +34,29 @@ model(O.response.model, 'response', 'os-response', text(O.news.passage)); model(
 MS.prompts.forEach(p => { both(p.q, p.id); model(p.model, p.frame, p.id); });
 MS.terms.forEach(t => { both(t.d, t.w); plain(t.ex, t.w); });
 /* 학교 시험: 회차마다 같은 문제, 배점과 채점 기준 */
-const SETS = Object.values(MS.examSets), CATS = ['K', 'T', 'A']; if (SETS.length !== 72) bad('시험', '세트 ' + SETS.length);
+const SETS = Object.values(MS.examSets), CATS = ['K', 'T', 'A']; if (SETS.length !== 168) bad('시험', '세트 ' + SETS.length);
 for (const s of SETS) {
-  const w = '시험 ' + s.key, type = s.key.split('|')[1], fin = type === 'final', solo = s.key.split('|').length === 2, pts = s.tasks.reduce((a, t) => a + t.pts.length, 0);
+  const w = '시험 ' + s.key, type = s.key.split('|')[1], fin = type === 'final', solo = s.key.split('|').length === 2, extra = !solo && !/[AB]$/.test(s.key), pts = s.tasks.reduce((a, t) => a + t.pts.length, 0);
   plain(text(MS.passages[s.pid]), w); if (!solo) qs({ id: w, qs: s.qs });
   if (s.qs.length !== (solo ? 5 : fin && s.g > 10 ? 0 : 4) || pts !== (fin && s.g > 8 ? (s.g > 10 ? 16 : 12) : 9)) bad(w, '개수 ' + s.qs.length + '/' + pts);
-  if (s.essays.length !== (solo ? 1 : fin ? (s.g === 12 ? 4 : 3) : 2)) bad(w, '글쓰기 문제 ' + s.essays.length);
+  if (s.essays.length !== (solo || extra ? 1 : fin ? (s.g === 12 ? 4 : 3) : 2)) bad(w, '글쓰기 문제 ' + s.essays.length);
   s.tasks.forEach(t => { plain(t.q, w); if (!CATS.includes(t.cat)) bad(w, '영역 ' + t.cat); t.pts.forEach(p => both(p, w)); });
   s.essays.forEach(e => { plain(e.q, w); if (e.look.length !== 3) bad(w, '글쓰기 기준 ' + e.look.length); e.look.forEach(p => both(p, w)); });
 }
-MS.units.forEach(u => { const g = MS.examGrammar[u.id] || []; if (g.length !== 2) bad(u.id, '시험 문법 문제 ' + g.length); qs({ id: u.id, qs: g }); });
+MS.units.forEach(u => { const g = MS.examGrammar[u.id] || []; if (g.length !== (u.g < 11 || /u[12]$/.test(u.id) ? 8 : 2)) bad(u.id, '시험 문법 문제 ' + g.length); if (new Set(g.map(q => q.q + q.choices[0])).size !== g.length) bad(u.id, '시험 문법 문제 중복'); qs({ id: u.id, qs: g }); });
 const specs = [7, 8, 9, 10, 11, 12].flatMap(g => [{ type: 'mid', g }, { type: 'final', g }]).concat(MS.units.map(u => ({ type: 'unit', g: u.g, id: u.id })));
 for (const s of specs) {
   const w = '시험지 ' + MS.examCode(s), A = MS.examPaper({ ...s, n: 0 }), B = MS.examPaper({ ...s, n: 1 }), ids = p => p.parts.flatMap(x => (x.items || []).map(q => q.id));
+  const forms = Array.from({ length: MS.FORMS[s.type] }, (_, n) => MS.examPaper({ ...s, n })), pids = k => forms.map(p => (p.parts.find(x => x.kind === k) || {}).pid).filter(Boolean);
+  if (forms.length !== (s.type === 'unit' ? 2 : 10)) bad(w, '회차 ' + forms.length);
+  for (const k of [s.type === 'unit' ? 'read' : 'sight', 'course']) { const l = pids(k); if (new Set(l).size !== l.length || (k !== 'course' && l.length !== forms.length)) bad(w, '회차끼리 같은 지문 ' + k); }
+  forms.forEach((p, n) => { if (JSON.stringify(p) !== JSON.stringify(MS.examPaper({ ...s, n }))) bad(w, (n + 1) + '회가 매번 다름'); if (MS.examSum(MS.examTally(p))[1] !== MS.examSum(MS.examTally(A))[1]) bad(w, (n + 1) + '회 총점이 다름'); });
   if (JSON.stringify(A) !== JSON.stringify(MS.examPaper({ ...s, n: 0 }))) bad(w, '1회가 매번 다름');
   if (ids(A).some(x => ids(B).includes(x))) bad(w, '1회와 2회에 같은 문제');
   if (MS.examSum(MS.examTally(A))[1] !== MS.examSum(MS.examTally(B))[1]) bad(w, '1회와 2회 총점이 다름');
-  for (const p of [A, B, ...Array.from({ length: 15 }, () => MS.examPaper({ ...s, n: null }))]) {
+  const often = {}; forms.forEach(p => p.parts[p.parts.length - 1].essays.forEach(e => { often[e.q] = (often[e.q] || 0) + 1; })); if (Math.max(...Object.values(often)) > 4) bad(w, '같은 글쓰기 문제가 너무 자주 나옴');
+  forms.forEach((p, n) => { const l = p.parts[p.parts.length - 1].essays, k = s.type === 'unit' ? 1 : s.type === 'mid' ? 2 : s.g === 12 ? 4 : 3; if (l.length !== k || new Set(l.map(e => e.q)).size !== k) bad(w, (n + 1) + '회 글쓰기 문제 ' + l.length); });
+  for (const p of [...forms, ...Array.from({ length: 15 }, () => MS.examPaper({ ...s, n: null }))]) {
     if (new Set(ids(p)).size !== ids(p).length) bad(w, '한 시험지에 같은 문제');
     p.parts.forEach(x => (x.items || []).forEach(q => { plain(q.q, w); both(q.explain, w); if (new Set(q.choices).size !== 4 || !(q.answer >= 0)) bad(w, '보기 ' + q.q); }));
     const st = { mc: {}, pts: {}, rate: { K: 6, T: 6, C: 6, A: 6 } }; p.parts.forEach((x, i) => { (x.items || []).forEach((q, j) => { st.mc[i + '.' + j] = q.answer; }); (x.tasks || []).forEach((q, j) => q.pts.forEach((_, k) => { st.pts[i + '.' + j + '.' + k] = 1; })); });
