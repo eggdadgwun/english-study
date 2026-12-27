@@ -79,7 +79,7 @@
   const clock = (end, done) => { stop(); const tick = () => { const left = Math.max(0, Math.round((end - Date.now()) / 1000)), el = $('clock'); if (el) el.textContent = '⏱ ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); if (!left) { stop(); done(); } }; timer = setInterval(tick, 500); tick(); };
   function header() {
     document.documentElement.lang = db.lang;
-    $('brand').innerHTML = '<img class="logo" src="img/logo.svg" alt=""><span>OntaLab</span>';
+    $('brand').innerHTML = '<img class="logo" src="img/logo.svg" alt=""><span>OntaLab <small>' + T('영어', 'English') + '</small></span>';
     const at = '#/' + ((location.hash || '#/').split('/')[1] || '');
     $('nav').innerHTML = [['#/', '🏠', T('홈', 'Home')], ['#/write', '✍️', T('글쓰기', 'Write')], ['#/mock', '📝', T('실전 시험', 'Exam')], ['#/cards', '🃏', T('카드', 'Cards')], ['#/wrong', '🔁', T('오답노트', 'Review')], ['#/progress', '🏆', T('내 기록', 'My page')]].map(([h, i, n]) => '<a href="' + h + '"' + (at === h ? ' class="on"' : '') + '><i>' + i + '</i>' + n + '</a>').join('');
     $('me').innerHTML = A.avatar(ava(db.cur));
