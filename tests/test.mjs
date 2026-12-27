@@ -33,12 +33,38 @@ Object.values(O).filter(p => p.qs).forEach(qs);
 model(O.response.model, 'response', 'os-response', text(O.news.passage)); model(O.essay.model, 'opinion', 'os-essay');
 MS.prompts.forEach(p => { both(p.q, p.id); model(p.model, p.frame, p.id); });
 MS.terms.forEach(t => { both(t.d, t.w); plain(t.ex, t.w); });
+/* 학교 시험: 회차마다 같은 문제, 배점과 채점 기준 */
+const SETS = Object.values(MS.examSets), CATS = ['K', 'T', 'A']; if (SETS.length !== 72) bad('시험', '세트 ' + SETS.length);
+for (const s of SETS) {
+  const w = '시험 ' + s.key, type = s.key.split('|')[1], fin = type === 'final', solo = s.key.split('|').length === 2, pts = s.tasks.reduce((a, t) => a + t.pts.length, 0);
+  plain(text(MS.passages[s.pid]), w); if (!solo) qs({ id: w, qs: s.qs });
+  if (s.qs.length !== (solo ? 5 : fin && s.g > 10 ? 0 : 4) || pts !== (fin && s.g > 8 ? (s.g > 10 ? 16 : 12) : 9)) bad(w, '개수 ' + s.qs.length + '/' + pts);
+  if (s.essays.length !== (solo ? 1 : fin ? (s.g === 12 ? 4 : 3) : 2)) bad(w, '글쓰기 문제 ' + s.essays.length);
+  s.tasks.forEach(t => { plain(t.q, w); if (!CATS.includes(t.cat)) bad(w, '영역 ' + t.cat); t.pts.forEach(p => both(p, w)); });
+  s.essays.forEach(e => { plain(e.q, w); if (e.look.length !== 3) bad(w, '글쓰기 기준 ' + e.look.length); e.look.forEach(p => both(p, w)); });
+}
+MS.units.forEach(u => { const g = MS.examGrammar[u.id] || []; if (g.length !== 2) bad(u.id, '시험 문법 문제 ' + g.length); qs({ id: u.id, qs: g }); });
+const specs = [7, 8, 9, 10, 11, 12].flatMap(g => [{ type: 'mid', g }, { type: 'final', g }]).concat(MS.units.map(u => ({ type: 'unit', g: u.g, id: u.id })));
+for (const s of specs) {
+  const w = '시험지 ' + MS.examCode(s), A = MS.examPaper({ ...s, n: 0 }), B = MS.examPaper({ ...s, n: 1 }), ids = p => p.parts.flatMap(x => (x.items || []).map(q => q.id));
+  if (JSON.stringify(A) !== JSON.stringify(MS.examPaper({ ...s, n: 0 }))) bad(w, '1회가 매번 다름');
+  if (ids(A).some(x => ids(B).includes(x))) bad(w, '1회와 2회에 같은 문제');
+  if (MS.examSum(MS.examTally(A))[1] !== MS.examSum(MS.examTally(B))[1]) bad(w, '1회와 2회 총점이 다름');
+  for (const p of [A, B, ...Array.from({ length: 15 }, () => MS.examPaper({ ...s, n: null }))]) {
+    if (new Set(ids(p)).size !== ids(p).length) bad(w, '한 시험지에 같은 문제');
+    p.parts.forEach(x => (x.items || []).forEach(q => { plain(q.q, w); both(q.explain, w); if (new Set(q.choices).size !== 4 || !(q.answer >= 0)) bad(w, '보기 ' + q.q); }));
+    const st = { mc: {}, pts: {}, rate: { K: 6, T: 6, C: 6, A: 6 } }; p.parts.forEach((x, i) => { (x.items || []).forEach((q, j) => { st.mc[i + '.' + j] = q.answer; }); (x.tasks || []).forEach((q, j) => q.pts.forEach((_, k) => { st.pts[i + '.' + j + '.' + k] = 1; })); });
+    const [got, all] = MS.examSum(MS.examTally(p, st)); if (got !== all) bad(w, '만점이 안 됨 ' + got + '/' + all);
+  }
+}
+const G12 = MS.examPaper({ type: 'final', g: 12, n: 0 }); eq2(G12.minutes, 150); eq2(MS.examSum(MS.examTally(G12))[1], 45);
+function eq2(a, b) { if (a !== b) bad('ENG4U 기말', a + ' ≠ ' + b); }
 /* 문장 나누기와 자동 점검 */
 const eq = (a, b, w) => { if (JSON.stringify(a) !== JSON.stringify(b)) bad(w, JSON.stringify(a)); };
 eq(MS.sentences('Mr. Lee came at 8:00 a.m. on Monday. “Are you lost?” he asked. It cost 2.5 dollars.'), ['Mr. Lee came at 8:00 a.m. on Monday.', '“Are you lost?” he asked.', 'It cost 2.5 dollars.'], '문장 나누기');
 const weak = MS.check('i think its gonna be good', 'peel').filter(c => !c.ok).length; if (weak < 4) bad('점검', '약한 글을 못 잡음 ' + weak);
 const src = text(MS.passages.g7u1); if (MS.check(src, 'summary', src).every(c => c.ok || !/그대로 옮긴/.test(c.t.ko))) bad('점검', '베낀 글을 못 잡음');
 const v = globalThis.APP_VERSION, top = (read('CHANGELOG.md').match(/v(\d+\.\d+\.\d+)/) || [])[1]; if (v !== top) bad('버전', v + ' ≠ ' + top);
-console.log('단원 ' + MS.units.length + ' · 지문 ' + titles.length + ' · 문제 ' + n + ' · 글쓰기 과제 ' + (MS.prompts.length + MS.units.length + 2) + ' · 용어 ' + MS.terms.length + ' · 정답이 가장 긴 문제 ' + Math.round(100 * longest.filter(Boolean).length / n) + '%');
+console.log('단원 ' + MS.units.length + ' · 지문 ' + titles.length + ' · 문제 ' + n + ' · 글쓰기 과제 ' + (MS.prompts.length + MS.units.length + 2) + ' · 시험 세트 ' + SETS.length + ' · 용어 ' + MS.terms.length + ' · 정답이 가장 긴 문제 ' + Math.round(100 * longest.filter(Boolean).length / n) + '%');
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log('모두 통과');

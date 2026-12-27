@@ -17,7 +17,8 @@
 - **단원**: 개념 → 지문 20개(기본 10, 중급 5, 고급 5) 읽고 듣기 → 지문마다 문제 → 글쓰기
 - **읽어 주기**: 모든 지문. 읽는 문장 표시, 문장을 눌러 그 자리부터 듣기, 반복, 속도, 음성 고르기, 글 가리고 듣기
 - **글쓰기 훈련**: 뉴스 기사 5W1H, 의견 에세이, 요약, 100단어 답, PEEL, 인용문 해석, 대학 지원 짧은 글. 뼈대 채우기 → 합치기 → 자동 점검 → 스스로 채점 → 모범 글
-- **실전 시험**: OSSLT 세션 A(65분)·B(75분), 학년 종합 시험
+- **학교 시험**: 단원평가, 중간고사, 기말고사. 1회·2회는 언제나 같은 문제, 랜덤은 볼 때마다 다른 문제. 객관식은 자동 채점, 서술형과 에세이는 채점 기준을 보고 스스로 채점. 풀다가 나가도 이어서 풀 수 있고 인쇄할 수 있음
+- **OSSLT 연습**: 세션 A(65분)·B(75분)
 - **카드**: 문학 용어 36개, 학년별 단어
 - 오답노트, 내 기록
 
@@ -30,6 +31,7 @@
 ## 파일
 
 - `js/content/*.js` 단원 글과 문제. 쓰는 형식은 `js/core.js` 맨 위에 있습니다.
+- `js/content/exam*.js` 시험 전용 지문과 문제 · `js/exam.js` 시험지 구성, 형식 설명, 채점 비율
 - `js/frames.js` 글틀, 글쓰기 과제, 자동 점검 · `js/tts.js` 읽어 주기 · `js/app.js` 화면
 - `tests/test.mjs` 검사: `node tests/test.mjs`
 
@@ -39,5 +41,8 @@
 
 - 과목: https://www.dcp.edu.gov.on.ca/en/course-descriptions-and-prerequisites/english
 - OSSLT 형식: https://www.eqao.com/the-assessments/osslt/ 와 EQAO 의 *Unpacking the OSSLT*(2026)
+- 기말시험 비율(2026-27학년도부터 9~10학년 20%, 11~12학년 25%): https://www.ontario.ca/page/growing-success-assessment-evaluation-and-reporting-ontario-schools-kindergarten-grade-12
+- 12학년 기말고사 구성과 에세이 채점 비율: OCDSB *ENG4U Student Handbook*(날짜 없는 예전 자료) https://earlofmarchss.ocdsb.ca/download/460921
+- 7~8학년 시험과 모든 중간고사, 단원평가는 공식 형식을 찾지 못해 이 앱이 정한 연습 형식입니다.
 
 지문과 문제는 새로 쓴 것이며(셰익스피어, 메리 셸리, 테니슨, 오언, 소로 등 저작권이 끝난 작품 제외) 교육부, OCDSB, EQAO의 공식 자료가 아닙니다.
