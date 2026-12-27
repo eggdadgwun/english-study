@@ -65,14 +65,12 @@ details.good{background:var(--good)}details.bad{background:var(--bad)}summary{cu
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){.mascot{animation:none}.confetti{display:none}}
 .row{display:flex;gap:12px;align-items:flex-start;margin:10px 0}.row p{margin:0}
-.avatars{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.avatars button{padding:4px}.avatars .on{border-color:var(--accent);background:#e8ebff}.avatars .ava{width:56px;height:56px;display:block}
-.week{display:flex;gap:6px;align-items:flex-end;height:140px}.week div{flex:1;text-align:center}.week i{display:block;background:linear-gradient(#8b6cf6,#4f9dff);border-radius:8px 8px 0 0;min-height:3px}
-.badges{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}.badges div{text-align:center;font-size:.8em;border-radius:16px;padding:8px 2px;background:#f1f2f6;filter:grayscale(1);opacity:.55}.badges div.on{background:#fff1c2;filter:none;opacity:1;font-weight:700}.badges span{display:block;font-size:2em}
+.avatars{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.avatars button{padding:8px 4px 4px;border-radius:20px;text-align:center}.avatars button:hover .ava{transform:translateY(-4px) rotate(-3deg)}.avatars small{display:block;font-weight:700}.avatars .on{border-color:var(--accent);background:#ffeef0}.avatars .ava{width:78px;height:80px;display:block;margin:auto;transition:transform .15s}
 .meter{display:grid;grid-template-columns:90px 1fr 44px;gap:6px;align-items:center}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px;font-size:.92em}
 .fr>span:first-child{border-bottom:2px solid currentColor}.fr>span{padding:0 4px}
 .ov{border-top:2px solid currentColor;padding:0 2px}
-@media(max-width:480px){.hero .mascot{width:70px;height:76px}.ring{width:64px;height:64px}.ring span{width:48px;height:48px;font-size:1em}.choices{grid-template-columns:1fr}.badges{grid-template-columns:repeat(2,1fr)}.tabs button{font-size:.85em}}
+@media(max-width:480px){.hero .mascot{width:70px;height:76px}.ring{width:64px;height:64px}.ring span{width:48px;height:48px;font-size:1em}.choices{grid-template-columns:1fr}.badges,.facts{grid-template-columns:repeat(2,1fr)}.tabs button{font-size:.85em}}
 
 .say{display:flex;gap:8px;align-items:center}.say .mascot{width:64px;height:70px}.say .bubble{flex:1;background:#eef1ff;font-size:1.08em;line-height:1.7;margin:0}
 .rule{border:2px dashed #ffc83d;border-radius:16px;padding:8px 14px;margin-top:8px}.rule p{margin:4px 0}
@@ -211,3 +209,17 @@ blockquote{font-family:Georgia,serif;font-size:1.12em;margin:10px 0;padding:6px 
 .end{text-align:center;margin:20px 0 0}
 @media(max-width:560px){.paper{padding:16px 12px;margin:8px -8px;width:calc(100% + 16px)}.xh{flex-direction:column;gap:2px}.opts{padding-left:4px}.sight{padding:4px 12px}.katc th span{display:none}}
 @media print{@page{margin:14mm}body{background:#fff!important}header,.ptop,.actions,.confetti,.hearp,main>.card{display:none!important}main{max-width:none;padding:0}.paper{border:0;box-shadow:none;padding:0;margin:0;width:auto;font-size:11.5pt}.pq,.katc{break-inside:avoid}.pq:has(textarea[rows="20"]){break-inside:auto}.part,.dir,.stem{break-after:avoid}.paper textarea{resize:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.opts button{padding:2px 4px}}
+
+/* 그림 아이콘과 내 기록 (수학 앱과 같은 모양) */
+.ico{width:1.7em;height:1.7em;vertical-align:-.5em;margin-right:.35em}.ic{width:1.25em;height:1.25em;vertical-align:-.25em;flex:none}.pi{width:1.4em;height:1.4em;vertical-align:-.32em;flex:none}
+.emo .pi{width:78%;height:78%}.game i .pi{width:1.5em;height:1.5em;display:block}.tile .pi{width:1.5em;height:1.5em}.track b .pi{display:block}
+.log h3{margin:0 0 8px}.trail{display:block;width:100%;height:auto;border-radius:20px}
+.lvl{display:flex;align-items:center;gap:10px;margin:10px 0}.lvl b{background:var(--accent);color:#fff;border-radius:20px;padding:1px 12px}.lvl .bar{flex:1;height:14px}.lvl .bar i{background:linear-gradient(90deg,#ffc83d,#ff914d)}.lvl small{white-space:nowrap;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.facts div{display:flex;flex-direction:column;align-items:center;background:#fbfaff;border:2px solid var(--line);border-radius:18px;padding:8px 4px}.facts b{font-size:1.35em;line-height:1.3}.facts small{color:var(--muted)}.lgi{width:52px;height:52px}
+.who{margin-top:12px}.who .avatars{margin-top:10px}
+.garden{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:linear-gradient(#dff2ff 0 72%,#a5e3bd 72%);border-radius:18px;padding:10px 6px 6px}.garden div{text-align:center;border-radius:14px;min-width:0}.garden .now{background:rgba(255,255,255,.55)}.garden b{display:block;line-height:1.2}.garden small{font-weight:700;font-size:.78em}.pot{display:block;width:100%;max-width:92px;height:auto;margin:auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:560px;margin:auto}.cal em{text-align:center;font-style:normal;font-size:.8em;font-weight:700;color:var(--muted)}.cal span{position:relative;aspect-ratio:1;background:#f6f4ee;border-radius:12px;display:grid;place-items:center;min-width:0}.cal .gap{background:none}.cal .now{outline:3px solid var(--accent)}.cal small{position:absolute;left:5px;top:2px;font-size:.7em;line-height:1.3;color:var(--muted);z-index:1}.stamp{width:72%;height:72%;margin:16% 0 0 12%}
+.badges{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}.badges>div{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:.86em;border-radius:18px;padding:10px 8px;background:#f5f6fa;color:var(--muted)}.badges>div.on{background:#fffaf0;color:var(--ink);box-shadow:inset 0 0 0 2px #ffdf8e}.badges .bar{margin-top:3px}.medal{width:92px;height:103px}
+.cups{display:grid;gap:8px}.cups>div{display:flex;align-items:center;gap:12px;background:#fbfaff;border:2px solid var(--line);border-radius:18px;padding:8px 14px}.cups .grow{flex:1;min-width:0}.cups strong{font-size:1.2em;color:var(--accent)}.cup{width:50px;height:50px;flex:none}
+.cups .pi{width:44px;height:44px}.cups small{display:block}.cups strong small{display:inline;font-size:.65em}
+@media(max-width:480px){.badges,.facts{grid-template-columns:repeat(2,1fr)}.garden{gap:1px;padding:8px 2px 6px}.garden small{font-size:.68em}.cal{gap:3px}}

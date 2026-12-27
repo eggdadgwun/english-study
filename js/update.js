@@ -9,7 +9,7 @@
   const ko = () => document.documentElement.lang !== 'en';
   let latest = null, last = 0;
 
-  const label = () => { if (latest) button.textContent = '🔄 ' + (ko() ? '업데이트가 있어요' : 'Update available') + ' (v' + latest + ')'; };
+  const label = () => { if (latest) button.innerHTML = window.MS.art.ic('redo') + ' ' + (ko() ? '업데이트가 있어요' : 'Update available') + ' (v' + latest + ')'; };
   async function check() {
     if (latest || Date.now() - last < 60000) return;
     last = Date.now();
