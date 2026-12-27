@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 globalThis.window = globalThis;
-for (const [, f] of read('index.html').matchAll(/<script src="([^"]+)"/g)) if (!/\/(app|update|tts)\.js$/.test(f)) vm.runInThisContext(read(f), { filename: f });
+for (const [, f] of read('index.html').matchAll(/<script src="([^"?]+)[^"]*"/g)) if (!/\/(app|update|tts)\.js$/.test(f)) vm.runInThisContext(read(f), { filename: f });
 const MS = globalThis.MS, errs = [], KO = /[가-힣]/, bad = (w, m) => errs.push(w + ' :: ' + m);
 const both = (o, w) => { if (!o || !o.ko || !o.en) return bad(w, '빈 글'); if (KO.test(o.en)) bad(w, '영어에 한글: ' + o.en); if (!KO.test(o.ko)) bad(w, '한국어가 아님: ' + o.ko); };
 const show = process.argv.includes('-l');
@@ -71,6 +71,8 @@ eq(MS.sentences('Mr. Lee came at 8:00 a.m. on Monday. “Are you lost?” he ask
 const weak = MS.check('i think its gonna be good', 'peel').filter(c => !c.ok).length; if (weak < 4) bad('점검', '약한 글을 못 잡음 ' + weak);
 const src = text(MS.passages.g7u1); if (MS.check(src, 'summary', src).every(c => c.ok || !/그대로 옮긴/.test(c.t.ko))) bad('점검', '베낀 글을 못 잡음');
 const v = globalThis.APP_VERSION, top = (read('CHANGELOG.md').match(/v(\d+\.\d+\.\d+)/) || [])[1]; if (v !== top) bad('버전', v + ' ≠ ' + top);
+/* 예전 파일과 새 파일이 섞이지 않도록 파일 주소에도 같은 버전 */
+for (const [, f] of read('index.html').matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)) if (!f.endsWith('?v=' + v)) bad('버전', f);
 console.log('단원 ' + MS.units.length + ' · 지문 ' + titles.length + ' · 문제 ' + n + ' · 글쓰기 과제 ' + (MS.prompts.length + MS.units.length + 2) + ' · 시험 세트 ' + SETS.length + ' · 용어 ' + MS.terms.length + ' · 정답이 가장 긴 문제 ' + Math.round(100 * longest.filter(Boolean).length / n) + '%');
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log('모두 통과');
