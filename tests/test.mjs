@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 globalThis.window = globalThis;
-for (const [, f] of read('index.html').matchAll(/<script src="([^"?]+)[^"]*"/g)) if (!/\/(app|update|tts)\.js$/.test(f)) vm.runInThisContext(read(f), { filename: f });
+for (const [, f] of read('index.html').matchAll(/<script src="([^"?]+)[^"]*"/g)) if (!/\/(app|update|tts|pwa)\.js$/.test(f)) vm.runInThisContext(read(f), { filename: f });
 const MS = globalThis.MS, errs = [], KO = /[가-힣]/, bad = (w, m) => errs.push(w + ' :: ' + m);
 const both = (o, w) => { if (!o || !o.ko || !o.en) return bad(w, '빈 글'); if (KO.test(o.en)) bad(w, '영어에 한글: ' + o.en); if (!KO.test(o.ko)) bad(w, '한국어가 아님: ' + o.ko); };
 const show = process.argv.includes('-l');
@@ -73,6 +73,12 @@ const src = text(MS.passages.g7u1); if (MS.check(src, 'summary', src).every(c =>
 const v = globalThis.APP_VERSION, top = (read('CHANGELOG.md').match(/v(\d+\.\d+\.\d+)/) || [])[1]; if (v !== top) bad('버전', v + ' ≠ ' + top);
 /* 예전 파일과 새 파일이 섞이지 않도록 파일 주소에도 같은 버전 */
 for (const [, f] of read('index.html').matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)) if (!f.endsWith('?v=' + v)) bad('버전', f);
+/* 앱 설치: 매니페스트와 아이콘 */
+const M = JSON.parse(read('manifest.webmanifest')), png = f => { const b = fs.readFileSync(path.join(root, f)); return b.readUInt32BE(16) + 'x' + b.readUInt32BE(20); };
+if (M.start_url !== './' || M.scope !== './' || M.display !== 'standalone') bad('앱 설치', '매니페스트');
+M.icons.forEach(i => { if (png(i.src) !== i.sizes) bad('앱 설치', i.src + ' ' + png(i.src)); });
+if (png('img/apple-touch-icon.png') !== '180x180') bad('앱 설치', '아이폰 아이콘');
+for (const f of ['manifest.webmanifest', 'img/apple-touch-icon.png', 'js/pwa.js?v=' + v]) if (!read('index.html').includes('"' + f + '"')) bad('앱 설치', 'index.html 에 없음: ' + f);
 /* 단어 카드: 모든 카드에 외우는 법과 서로 다른 예문 셋, 게임 문제는 답이 하나 */
 const used = new Set(); let deckSize = 0;
 for (const k of ['terms', 7, 8, 9, 10, 11, 12]) {

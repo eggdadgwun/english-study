@@ -223,3 +223,9 @@ blockquote{font-family:Georgia,serif;font-size:1.12em;margin:10px 0;padding:6px 
 .cups{display:grid;gap:8px}.cups>div{display:flex;align-items:center;gap:12px;background:#fbfaff;border:2px solid var(--line);border-radius:18px;padding:8px 14px}.cups .grow{flex:1;min-width:0}.cups strong{font-size:1.2em;color:var(--accent)}.cup{width:50px;height:50px;flex:none}
 .cups .pi{width:44px;height:44px}.cups small{display:block}.cups strong small{display:inline;font-size:.65em}
 @media(max-width:480px){.badges,.facts{grid-template-columns:repeat(2,1fr)}.garden{gap:1px;padding:8px 2px 6px}.garden small{font-size:.68em}.cal{gap:3px}}
+
+/* ---- 앱처럼 설치하기 ---- */
+#install{background:#ffc83d;color:#27304a;font-weight:800;white-space:nowrap}#install[hidden]{display:none}
+#howto{max-width:min(420px,calc(100vw - 32px));border:0;border-radius:22px;padding:18px 20px;color:var(--ink);background:var(--card)}#howto::backdrop{background:#27304a99}
+#howto h3{margin:0 0 6px}#howto ol{margin:0;padding-left:22px}#howto li{margin:8px 0}#howto form{text-align:right}.say2{background:#fff1c2;border-radius:14px;padding:8px 12px;font-size:.9em}
+@media(max-width:480px){#install{width:100%;padding:6px 10px}}
