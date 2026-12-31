@@ -26,6 +26,13 @@
 
 자동 점검은 규칙으로 고칠 곳을 찾는 도구이며 점수가 아닙니다. AI를 쓰지 않습니다.
 
+## 앱처럼 설치하기
+
+https://eggdadgwun.github.io/english-study/ 를 열고 설치합니다. 한 번 연 뒤에는 인터넷 없이도 열립니다. 인터넷이 있어야 나오는 음성은 오프라인에서 들리지 않을 수 있습니다.
+
+- **안드로이드, 컴퓨터 (Chrome, Edge)**: 위쪽 **앱 설치** 단추
+- **아이폰, 아이패드 (Safari)**: 공유 → 홈 화면에 추가. 학습 기록은 Safari와 따로 저장됩니다.
+
 ## 개인정보
 
 기록과 쓴 글은 이 기기의 브라우저에만 저장됩니다. Edge의 Natural 음성과 Chrome의 Google 음성은 읽을 글(앱의 지문, 단어, 모범 글)을 Microsoft나 Google 서버로 보내 소리로 바꿉니다. 학생이 쓴 글은 기기 안의 음성으로만 읽습니다.
@@ -35,6 +42,7 @@
 - `js/content/*.js` 단원 글과 문제. 쓰는 형식은 `js/core.js` 맨 위에 있습니다.
 - `js/content/exam*.js` 시험 전용 지문과 문제 · `js/exam.js` 시험지 구성, 형식 설명, 채점 비율
 - `js/frames.js` 글틀, 글쓰기 과제, 자동 점검 · `js/tts.js` 읽어 주기 · `js/app.js` 화면
+- `manifest.webmanifest` 앱 이름과 아이콘 · `sw.js` 오프라인 저장 · `js/pwa.js` 설치 단추
 - `tests/test.mjs` 검사: `node tests/test.mjs`
 
 새 버전을 낼 때는 `js/version.js`와 `CHANGELOG.md`의 숫자를 함께 올립니다.
