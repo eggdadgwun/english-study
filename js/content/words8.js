@@ -249,4 +249,26 @@ decline | de(아래) + cline(기울다): 고개를 숙여 사양 // de (down) + 
 mob | 플래시“몹” // As in flash mob | An angry mob filled the street. | An angry mob gathered outside. | The mob broke the windows.
 vague | 안개처럼 흐릿한 // Like shapes in fog | His answer was vague. | I have only a vague memory of that day. | She gave us vague directions, and we got lost.
 frank | “To be frank(솔직히 말하면)…” // Learn “to be frank” | Thank you for your frank answer. | Let me be frank with you. | We had a frank talk about money.
+talisman | 탈(액)을 막아 주는 “탈”리스만 // A charm to keep trouble away | She wore the talisman around her neck. | He believed the talisman would protect him. | The old talisman was made of silver.
+stealthy | steal(훔치다)처럼 살금살금 // Quiet, like someone who steals | The cat took a stealthy step toward the bird. | We heard stealthy footsteps in the hall. | A fox is a stealthy hunter.
+grope | grab(잡다) 하려고 더듬더듬 // Trying to grab in the dark | I had to grope for the light switch. | He groped for his glasses in the dark. | She was groping along the wall.
+vulture | 죽은 동물 위를 도는 큰 새 // The big bird that circles over dead animals | A vulture circled above the desert. | The vulture has no feathers on its head. | We saw a vulture eating a dead deer.
+foresight | fore(앞) + sight(봄) // fore (ahead) + sight | She had the foresight to bring an umbrella. | Good planning needs foresight. | Thanks to his foresight, we had enough water.
+cunningly | cunning(교활한) + ly: 여우처럼 // Like a fox in a fable | The fox cunningly hid behind the tree. | The door was cunningly hidden by a bookcase. | He cunningly changed the subject.
+sacrifice | 야구의 희생 번트(sacrifice bunt) // A sacrifice bunt in baseball | Parents often sacrifice their sleep for a baby. | She sacrificed her free time to help us. | He had to sacrifice his day off.
+chronicle | chrono(시간) + icle: 시간순 기록 // chrono = time | The book is a chronicle of the war. | Her diary is a chronicle of family life. | He wrote a chronicle of the king’s life.
+cremate | 크림 말고 “재”로 만들다 // Turn to ash, not cream | They decided to cremate the body. | Our dog was cremated last week. | Some families cremate the dead and keep the ashes.
+dread | dead(죽은) 사이에 r: 죽을 만큼 두려움 // Hide an r in “dead” | I felt dread before the test. | He waited with dread for the phone to ring. | The dark hall filled her with dread.
+derelict | de(완전히) + relict(남겨진) // Left behind completely | A derelict boat lay on the beach. | Nobody lives in that derelict house. | The derelict factory has broken windows.
+penitence | penalty(벌) 받을 만큼 뉘우침 // Sorry enough to accept a penalty | His tears showed real penitence. | She bowed her head in penitence. | He wrote a letter full of penitence.
+sincerity | Sincerely(편지 끝인사)의 명사 // From “Sincerely” at the end of a letter | I believe in the sincerity of her words. | He spoke with great sincerity. | Sincerity matters more than perfect grammar.
+resentment | re(다시) + sent(느끼다): 자꾸 떠오르는 분함 // Feeling it again and again | He felt resentment about the unfair rule. | Her resentment faded after the apology. | There was resentment between the two teams.
+poppy | 현충일에 옷에 다는 빨간 꽃 // The red flower worn on Remembrance Day | I wore a poppy on November 11. | A red poppy grew beside the road. | She pinned a poppy to her coat.
+foe | 친구(friend)의 반대, f로 시작하는 적 // Friend or foe? | Is he a friend or a foe? | The knight faced his foe. | They joined together against a common foe.
+bulletin | bullet(총알)처럼 빠른 소식 // News as fast as a bullet | We heard the news bulletin at six. | A weather bulletin warned of snow. | The bulletin said that the road was closed.
+broadcast | broad(넓게) + cast(던지다) // Throw it wide | The game will be broadcast live. | Millions of people heard the broadcast. | The school broadcast starts at nine.
+exaggerate | 물고기가 “이~만했어!” // “The fish was THIS big!” | Don’t exaggerate the size of the fish. | He exaggerated the story to make us laugh. | Ads often exaggerate.
+bond | 007 본드가 아니라 나라에 빌려준 돈의 증서 // Not James Bond, but a loan certificate | My grandfather bought a bond in 1940. | The city sold a bond to pay for the bridge. | She keeps each bond in a safe.
+interest | 은행에서 돈에 붙는 “이자” // What the bank adds to your money | The bank pays two percent interest. | He paid back the loan with interest. | My savings earned a little interest.
+grave | gravestone(묘비)의 grave // As in gravestone | We put flowers on the grave. | The soldier’s grave has a white cross. | The grave is under an old tree.
 `);

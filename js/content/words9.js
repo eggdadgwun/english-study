@@ -235,4 +235,22 @@ seam | seem(~인 듯하다)과 소리가 같은 솔기 // Sounds like seem | The
 knot | not 앞에 소리 없는 k // not with a silent k | I can’t undo this knot. | Tie a knot at the end of the thread. | There is a knot in my hair.
 role | 롤플레잉 게임 RPG의 R // The R in RPG | She got the main role. | He played the role of the king. | She plays the role of the witch.
 threat | “Trick or treat”의 treat에 h를 넣으면 위협 // treat with an h turns nasty | The storm is a threat to the town. | He ignored the threat. | Pollution is a threat to sea life.
+excess | exceed(넘다)의 명사 // From exceed | An excess of sugar is bad for you. | We gave the excess food to our neighbours. | There was an excess of noise in the room.
+notwithstanding | not + with + standing: 막아서지 못함 // It cannot stand in the way | We went out, notwithstanding the rain. | Notwithstanding his fear, he spoke well. | The trip was fun, notwithstanding the cost.
+conceal | seal(봉하다)처럼 꼭 숨기다 // Seal it up | She tried to conceal her surprise. | He concealed the key under a rock. | The trees conceal the house from the road.
+deceive | receive(받다) 말고 속임을 당하다 // Not receive, but trick | Do not deceive your friends. | The photo deceived many people. | He never meant to deceive us.
+denial | deny(부인하다)의 명사 // From deny | His denial did not convince anyone. | She gave a firm denial. | The denial of their request made them angry.
+parentage | parent(부모) + age // parent + age | The boy did not know his parentage. | She is of Korean parentage. | The book is about a girl of unknown parentage.
+wits | “위트 있다”의 wit: 머리가 잘 돎 // From wit | Keep your wits about you in the city. | She used her wits to solve the puzzle. | The noise scared me out of my wits.
+abused | ab(벗어나) + used: 잘못 쓰인 // ab + used: used wrongly | The abused dog was afraid of people. | He felt abused and ignored. | The shelter cares for abused animals.
+counterfeit | counter(반대) + feit(만든): 진짜의 반대 // Made against the real one | The police found counterfeit money. | This bag is counterfeit. | It is a crime to sell counterfeit tickets.
+revolve | revolver 권총의 도는 탄창 // The turning part of a revolver | The planets revolve around the sun. | The doors revolve slowly. | The moon revolves around the earth.
+steward | 비행기 스튜어드: 돌봐 주는 사람 // Like a flight steward | The steward kept the keys to the house. | A steward managed the lord’s land. | The steward welcomed the guests.
+freight train | freight(화물) + train // freight (goods) + train | A long freight train passed by. | The freight train carried coal. | We waited for the freight train to pass.
+execute | executioner(사형 집행인) // An executioner does this | The king threatened to execute the prisoner. | The spy was executed in 1917. | Canada no longer executes criminals.
+perchance | per + chance(우연) // per + chance | Have you, perchance, seen my hat? | To sleep, perchance to dream. | Perchance we shall meet again.
+peril | “페릴” 들으면 위험 신호! // A short word for big danger | The sailors were in great peril. | They faced peril on the mountain. | He saved her from peril.
+intent | intend(의도하다)의 명사 // From intend | His intent was to help, not to hurt. | She came with the intent to apologize. | The writer’s intent is clear.
+concealment | conceal(숨기다) + ment // conceal + ment | The concealment of the truth caused trouble. | The bushes offered good concealment. | Concealment is hard in a small town.
+vow | 결혼식에서 하는 맹세 // What people say at a wedding | They made a vow to help each other. | He broke his vow. | She took a vow of silence.
 `);

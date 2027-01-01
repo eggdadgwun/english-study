@@ -49,13 +49,14 @@
     const close = () => { if (p) { u.passage = passage(p.kind, p.title, p.lines); p = null; } };
     for (const raw of text.split('\n')) {
       const line = raw.trim(); if (!line) continue;
-      const m = /^(@|#|-|>|P|Q[123]|G|W|T|M) (.+)$/.exec(line);
+      const m = /^(@|#|-|>|A(?= .*[가-힣])|P|Q[123]|G|W|T|M) (.+)$/.exec(line);
       if (!m || (p && m[1] === '-')) { if (!p) throw new Error('알 수 없는 줄: ' + line); p.lines.push(line); continue; }
       const [, k, v] = m, f = v.split(' | ').map(s => s.trim()); close();
       if (k === '@') Object.assign(u, { id: f[0], g: +f[1], icon: f[2], title: L(f[3], f[4]) });
       else if (k === '#') u.topics.push({ h: two(v), body: [], ex: [] });
       else if (k === '-') u.topics.at(-1).body.push(two(v));
       else if (k === '>') u.topics.at(-1).ex.push(v);
+      else if (k === 'A') u.about = two(v);
       else if (k === 'P') p = { kind: f[0], title: f[1], lines: [] };
       else if (k === 'W') u.words.push({ w: f[0], ko: f[1], en: f[2] });
       else if (k === 'T') u.task = { frame: f[0], q: two(f[1]) };
@@ -68,7 +69,7 @@
     return u;
   };
   MS.add = text => text.split(/\n(?=@ )/).filter(s => s.trim()).forEach(t => MS.units.push(read(t.trim(), { more: [] })));
-  /* 추가 지문: "+ 단원 id" 또는 "+ 단원 id | mid(중급), high(고급)" 뒤에 P, Q, W. 지문 id 는 g7u1.2 처럼 단원 뒤에 번호가 붙음 */
+  /* 추가 지문: "+ 단원 id" 또는 "+ 단원 id | mid(중급), high(고급), book(수업 작품)" 뒤에 A(작품 안내), P, Q, W. 수업 작품은 시험에 내지 않음. 지문 id 는 g7u1.2 처럼 단원 뒤에 번호가 붙음 */
   MS.addMore = text => text.split(/\n(?=\+ )/).filter(s => s.trim()).forEach(t => {
     const [head, ...rest] = t.trim().split('\n'), [id, lv] = head.slice(2).split('|').map(x => x.trim()), u = MS.unit(id);
     const s = read(rest.join('\n'), { id: u.id + '.' + (u.more.length + 2) });

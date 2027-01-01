@@ -109,7 +109,7 @@
   MS.examCode = s => 'E|' + s.type + '|' + (s.id || 'g' + s.g);
   MS.examPaper = s => {
     const plan = MS.examPlan(s.type, s.g), us = MS.examUnits(s.type, s.g, s.id), fixed = s.n !== null && s.n !== undefined, n = fixed ? s.n : 0, r = fixed ? seeded(MS.examCode(s)) : Math.random;
-    const all = us.flatMap(u => MS.sets(u)), set = fixed && sets[(s.type === 'unit' ? s.id : 'g' + s.g + '|' + s.type) + '|' + MS.formName(n)];
+    const all = us.flatMap(u => MS.sets(u)).filter(x => x.lv !== 'book'), set = fixed && sets[(s.type === 'unit' ? s.id : 'g' + s.g + '|' + s.type) + '|' + MS.formName(n)];
     const long = lv => mix(all.filter(x => x.lv === lv), r);
     const sight = set || (() => { const x = long(s.g >= 11 ? 'high' : 'mid')[0]; return { pid: x.id, qs: x.qs, tasks: generic(x.passage.kind) }; })();
     const parts = [];
