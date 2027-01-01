@@ -27,6 +27,13 @@ for (const u of MS.units) {
   { const k = u.more.filter(s => s.lv === 'book').length; if (k !== (u.g === 8 || u.g === 9 ? 2 : 0)) bad(u.id, '수업 작품 ' + k); }
   for (const s of u.more) { const t = s.passage && text(s.passage), book = s.lv === 'book'; if (book) { if (s.about) both(s.about, s.id); else bad(s.id, '작품 안내 없음'); } if (!t) { bad(s.id, '지문 없음'); continue; } plain(t, s.id); if (s.lv && !book && s.passage.kind !== 'poem' && t.split(/\s+/).length < 300) bad(s.id, '짧음 ' + t.split(/\s+/).length); if (s.qs.length !== (s.lv ? 5 : 4) || s.words.length !== (s.lv && !book ? 4 : 3)) bad(s.id, '개수 ' + s.qs.length + '/' + s.words.length); s.qs.forEach(q => { if (q.pid !== s.id || q.unit !== u.id) bad(s.id, '연결 오류'); }); qs(s); }
 }
+/* 마인드맵: 단원마다 가지 셋과 예제 하나 */
+if (Object.keys(MS.maps).length !== MS.units.length) bad('마인드맵', '개수 ' + Object.keys(MS.maps).length);
+for (const u of MS.units) {
+  const m = MS.maps[u.id], w = '마인드맵 ' + u.id; if (!m) { bad(w, '없음'); continue; }
+  for (const [k, min, max] of [[1, 2, 5], [2, 3, 5], ['G', 1, 3]]) { if (m[k].length < min || m[k].length > max) bad(w, k + ' 가지 ' + m[k].length); m[k].forEach(x => { both(x.t, w); if (x.ex) plain(x.ex, w); }); if (!m[k].some(x => x.ex)) bad(w, k + ' 예시 없음'); }
+  if (m.steps.length !== 2) bad(w, '푸는 순서 ' + m.steps.length); m.steps.forEach(s => both(s, w)); [m.text, m.ask, m.answer].forEach(s => plain(s, w));
+}
 const titles = Object.values(MS.passages).map(p => p.title); if (new Set(titles).size !== titles.length) bad('지문', '제목 중복');
 const O = MS.osslt, reading = ['news', 'info', 'dialogue', 'narrative'].reduce((a, k) => a + O[k].qs.length, 0), writing = O.writingA.qs.length + O.writingB.qs.length;
 if (reading !== 23 || writing !== 12) bad('OSSLT', '읽기 ' + reading + ' 쓰기 ' + writing);

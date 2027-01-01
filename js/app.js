@@ -111,7 +111,7 @@
   let tab = 'concept', lastUnit = '', at = 0;
   const KINDS = { info: ['정보 글', 'Information'], story: ['이야기', 'Story'], news: ['뉴스', 'News report'], poem: ['시·희곡', 'Poetry and drama'], dialogue: ['대화', 'Dialogue'], letter: ['편지', 'Letter'], essay: ['에세이', 'Essay'], narrative: ['실화 형식', 'Personal narrative'] };
   /* 페이지 목차: 넓은 화면은 오른쪽에 늘 보이고, 좁은 화면은 ' + A.ic('list') + ' 단추로 엶. 지금 보는 탭만 펼침 */
-  const tabsOf = () => [['concept', A.ic('bulb'), T('개념', 'Concepts')], ['read', A.ic('phones'), T('지문', 'Passage')], ['quiz', A.ic('target'), T('문제', 'Questions')], ['write', A.ic('write'), T('글쓰기', 'Writing')], ['test', A.ic('test'), T('단원평가', 'Unit test')]];
+  const tabsOf = () => [['concept', A.ic('bulb'), T('개념', 'Concepts')], ['map', A.ic('mind'), T('요약', 'Summary')], ['read', A.ic('phones'), T('지문', 'Passage')], ['quiz', A.ic('target'), T('문제', 'Questions')], ['write', A.ic('write'), T('글쓰기', 'Writing')], ['test', A.ic('test'), T('단원평가', 'Unit test')]];
   const tocOf = (sets, levels, lv) => {
     const list = tab !== 'read' && tab !== 'quiz' ? '' : levels.map(l => '<button class="t2' + (l[0] === lv ? ' now' : '') + '" data-lv="' + l[0] + '"><span>' + T(l[1], l[2]) + '</span><small>' + sets.filter(s => (s.lv || '') === l[0]).length + '</small></button>' + (l[0] !== lv ? '' : '<div class="tin">' + sets.map((s, i) => ((s.lv || '') !== lv ? '' : '<button class="t3' + (i === at ? ' now' : '') + '" data-at="' + i + '"' + (i === at ? ' aria-current="true"' : '') + '>' + (i + 1) + '. ' + en(s.passage.title.replace(/ \(.*\)$/, '')) + ((me().unit[s.id] || {}).best >= 75 ? ' ' + A.pic('star') : '') + '</button>')).join('') + '</div>')).join('');
     return '<aside class="toc"><button class="tocbtn" aria-expanded="false">' + A.ic('list') + ' ' + T('목차', 'Index') + '</button><nav class="tocbox" aria-label="' + T('페이지 목차', 'Page index') + '"><b class="tt">' + A.ic('list') + ' ' + T('목차', 'Index') + '</b>' +
@@ -127,12 +127,40 @@
     toc.onclick = e => { if (e.target === toc) open(false); };
     toc.onkeydown = e => { if (e.key === 'Escape') { open(false); btn.focus(); } };
     toc.querySelector('[data-top]').onclick = () => { open(false); window.scrollTo(0, 0); };
-    app.querySelectorAll({ concept: '.concept>h4', read: '.reader>h3,.card>h4', write: 'main>details>summary,.card>h4,.step label>b' }[tab] || '.none').forEach(el => {
+    app.querySelectorAll({ concept: '.concept>h4', map: '.mbranch>h4', read: '.reader>h3,.card>h4', write: 'main>details>summary,.card>h4,.step label>b' }[tab] || '.none').forEach(el => {
       const b = document.createElement('button'); b.className = 't3' + (el.closest('.step') ? ' in' : ''); b.innerHTML = tab === 'read' && el.matches('h3') ? A.ic('book') + ' ' + T('지문 읽기', 'Read the passage') : esc(tab === 'concept' ? el.textContent.replace(/^(\d+)/, '$1. ') : el.textContent);
       b.onclick = () => { open(false); el.scrollIntoView({ block: 'start' }); spy(); };
       box.appendChild(b); spots.push([el, b]);
     });
     spy();
+  }
+  /* 마인드맵: 가운데 단원 제목에서 개념 둘, 문장·문법, 예제로 뻗는 가지. 선은 자리가 정해진 뒤 drawMap 이 그림 */
+  const mapView = u => {
+    const m = MS.maps[u.id], ex = (k, s) => '<div class="mleaf mex"><small>' + k + '</small>' + s + '</div>';
+    const leaves = l => l.map(x => '<div class="mleaf">' + fmt(x.t) + (x.ex ? '<span class="mx" lang="en">' + esc(x.ex) + '</span>' : '') + '</div>').join('');
+    const branch = (n, h, body) => '<section class="mbranch b' + n + '"><h4>' + h + '</h4>' + body + '</section>';
+    return '<p class="muted">' + T('개념과 예제를 한 장으로 줄인 마인드맵이에요. 가지를 보며 내용을 떠올려 보고, 예제의 답은 생각한 뒤 눌러 보세요.', 'A one-page mind map of the concepts with examples. Use each branch to recall the idea. Think first, then tap to see the answer.') + '</p>' +
+      '<div class="mindbox"><div class="mind"><svg class="mlines" aria-hidden="true"></svg><div class="mroot">' + emoji(u.icon) + '<b>' + fmt(u.title) + '</b></div>' +
+      branch(1, fmt(u.topics[0].h), leaves(m[1])) + branch(2, fmt(u.topics[1].h), leaves(m[2])) + branch(3, T('문장·문법', 'Sentences and grammar'), leaves(m.G)) +
+      branch(4, T('예제로 보기', 'Worked example'), ex(T('읽기', 'Read'), en(m.text)) + ex(T('질문', 'Question'), '<b>' + en(m.ask) + '</b>') + ex(T('생각하는 순서', 'Steps'), '<ol>' + m.steps.map(s => '<li>' + fmt(s) + '</li>').join('') + '</ol>') + '<details class="mleaf mex"><summary>' + T('답 보기', 'Show the answer') + '</summary>' + en(m.answer) + '</details>') +
+      '</div></div><button class="primary wide" data-tab="read">' + A.ic('book') + ' ' + T('지문 읽고 듣기', 'Read and listen') + ' →</button>';
+  };
+  function drawMap() {
+    const box = app.querySelector('.mind'); if (!box) return;
+    let o; const at = el => { const r = el.getBoundingClientRect(); return { l: r.left - o.left, r: r.right - o.left, b: r.bottom - o.top, y: (r.top + r.bottom) / 2 - o.top }; };
+    const draw = () => {
+      o = box.getBoundingClientRect();
+      const root = at(box.querySelector('.mroot')); let out = '';
+      box.querySelectorAll('.mbranch').forEach((b, i) => {
+        const h = at(b.querySelector('h4')), right = h.l >= root.r, left = h.r <= root.l, line = (d, w) => { out += '<path class="l' + (i + 1) + '" d="' + d + '" stroke-width="' + w + '"/>'; };
+        const from = right ? root.r - 6 : root.l + 6, to = right ? h.l : h.r, mid = (from + to) / 2;
+        if (right || left) line('M' + from + ' ' + root.y + 'C' + mid + ' ' + root.y + ' ' + mid + ' ' + h.y + ' ' + to + ' ' + h.y, 5);
+        else line('M8 ' + (root.b - 20) + 'V' + (h.y - 14) + 'Q8 ' + h.y + ' ' + h.l + ' ' + h.y, 5);
+        b.querySelectorAll('.mleaf').forEach(e => { const k = at(e), x = left ? h.r - 12 : h.l + 12, end = left ? k.r : k.l, turn = left ? -10 : 10; line('M' + x + ' ' + h.b + 'V' + (k.y - 10) + 'Q' + x + ' ' + k.y + ' ' + (x + turn) + ' ' + k.y + 'H' + end, 2.5); });
+      });
+      box.querySelector('.mlines').innerHTML = out;
+    };
+    draw(); if (window.ResizeObserver) new ResizeObserver(draw).observe(box);
   }
   function unitView(id) {
     const u = unit(id); if (!u) return home();
@@ -143,6 +171,7 @@
     const picker = '<div class="levels">' + levels.map(l => '<button data-lv="' + l[0] + '" class="' + (l[0] === lv ? 'on' : '') + '"' + (l[0] === lv ? ' aria-current="true"' : '') + '>' + T(l[1], l[2]) + ' <small>' + sets.filter(s => (s.lv || '') === l[0]).length + '</small></button>').join('') + '</div><div class="picker">' + sets.map((s, i) => { if ((s.lv || '') !== lv) return ''; const d = me().unit[s.id] || {}; return '<button data-at="' + i + '" class="' + (i === at ? 'on' : '') + '"' + (i === at ? ' aria-current="true"' : '') + '><small>' + T('지문 ', 'Passage ') + (i + 1) + ' · ' + T(...KINDS[s.passage.kind]) + (d.l ? ' ' + A.ic('phones') : '') + (d.best >= 75 ? ' ' + A.pic('star') : '') + '</small><b lang="en">' + esc(s.passage.title.replace(/ \(.*\)$/, '')) + '</b></button>'; }).join('') + '</div>';
     let html = '';
     if (tab === 'concept') html = u.topics.map((t, i) => '<section class="card concept"><h4><span class="num">' + (i + 1) + '</span>' + fmt(t.h) + '</h4>' + t.body.map(b => '<p>' + fmt(b) + '</p>').join('') + t.ex.map(e => '<div class="ex">' + en(e) + '</div>').join('') + '</section>').join('') + '<button class="primary wide" data-tab="read">' + A.ic('book') + ' ' + T('지문 읽고 듣기', 'Read and listen') + ' →</button>';
+    if (tab === 'map') html = mapView(u);
     const note = set.about ? '<section class="card"><p class="muted small">' + fmt(set.about) + '</p></section>' : '';
     if (tab === 'read') html = picker + note + readerView(set.id) + '<section class="card"><h4>' + A.ico('letters') + T('이 지문의 단어', 'Words') + '</h4><p class="muted">' + T('뜻을 먼저 떠올린 뒤 눌러 보세요.', 'Recall the meaning, then tap to check.') + '</p>' + wordCards(set.words) + '</section><button class="primary wide" data-tab="quiz">' + A.ic('target') + ' ' + T('문제 풀기', 'Answer questions') + ' →</button>';
     if (tab === 'quiz') html = picker + '<section class="card center">' + A.trophy(info.best >= 90 ? 3 : info.best >= 80 ? 2 : info.best >= 60 ? 1 : 0) + '<h4>' + en(set.passage.title) + ' · ' + T('문제 ' + set.qs.length + '개', set.qs.length + ' questions') + '</h4><p>' + LEVELS.map((l, i) => [T(...l), set.qs.filter(q => q.level === i).length]).filter(x => x[1]).map(x => x.join(' ')).join(' · ') + '</p>' + (info.best !== undefined ? '<p>' + T('최고 점수', 'Best score') + ': <b>' + info.best + '</b></p>' : '') + '<div class="actions mid"><button class="primary" id="practice">' + T('연습 (바로 해설)', 'Practice (instant feedback)') + '</button><button id="test">' + A.ic('clock') + ' ' + T('시험 (' + mins + '분)', 'Test (' + mins + ' min)') + '</button></div></section>' + (at < sets.length - 1 ? '<button class="wide" id="more">' + A.ic('book') + ' ' + T('다음 지문 읽기', 'Read the next passage') + ' →</button>' : '') + '<button class="wide" data-tab="test">' + A.ic('test') + ' ' + T('단원평가 보러 가기', 'Go to the unit test') + ' →</button>';
@@ -153,7 +182,7 @@
     }
     if (tab === 'write') html = writeCard({ id: 'u-' + id, frame: u.task.frame, q: u.task.q, model: u.model, pid: id });
     app.innerHTML = '<a href="#/" class="back">← ' + T('단원 목록', 'All units') + '</a><div class="unithead">' + emoji(u.icon) + '<div><small>' + course(u.g) + '</small><h2>' + fmt(u.title) + '</h2>' + (db.lang === 'ko' ? '<p class="muted small">' + esc(u.title.en) + '</p>' : '') + '<span class="stars">' + stars(id) + '</span></div></div><div class="tabs">' + tabsOf().map(([k, i, n]) => '<button data-tab="' + k + '" class="' + (k === tab ? 'on' : '') + '"><i>' + i + '</i> ' + n + '</button>').join('') + '</div>' + html + tocOf(sets, levels, lv);
-    tocOn();
+    tocOn(); drawMap();
     click('[data-tab]', b => { tab = b.dataset.tab; unitView(id); window.scrollTo(0, 0); });
     bindReader(); bindWords();
     /* 목차에서 고르면 지문 목록을 지나 바로 그 지문으로 */
