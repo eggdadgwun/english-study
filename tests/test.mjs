@@ -24,7 +24,8 @@ for (const u of MS.units) {
 }
 for (const u of MS.units) {
   for (const [lv, n] of [['', 9], ['mid', 5], ['high', 5]]) { const k = u.more.filter(s => s.lv === lv).length; if (k !== n) bad(u.id, (lv || '기본') + ' 지문 ' + k); }
-  for (const s of u.more) { const t = s.passage && text(s.passage); if (!t) { bad(s.id, '지문 없음'); continue; } plain(t, s.id); if (s.lv && s.passage.kind !== 'poem' && t.split(/\s+/).length < 300) bad(s.id, '짧음 ' + t.split(/\s+/).length); if (s.qs.length !== (s.lv ? 5 : 4) || s.words.length !== (s.lv ? 4 : 3)) bad(s.id, '개수 ' + s.qs.length + '/' + s.words.length); s.qs.forEach(q => { if (q.pid !== s.id || q.unit !== u.id) bad(s.id, '연결 오류'); }); qs(s); }
+  { const k = u.more.filter(s => s.lv === 'book').length; if (k !== (u.g === 8 || u.g === 9 ? 2 : 0)) bad(u.id, '수업 작품 ' + k); }
+  for (const s of u.more) { const t = s.passage && text(s.passage), book = s.lv === 'book'; if (book) { if (s.about) both(s.about, s.id); else bad(s.id, '작품 안내 없음'); } if (!t) { bad(s.id, '지문 없음'); continue; } plain(t, s.id); if (s.lv && !book && s.passage.kind !== 'poem' && t.split(/\s+/).length < 300) bad(s.id, '짧음 ' + t.split(/\s+/).length); if (s.qs.length !== (s.lv ? 5 : 4) || s.words.length !== (s.lv && !book ? 4 : 3)) bad(s.id, '개수 ' + s.qs.length + '/' + s.words.length); s.qs.forEach(q => { if (q.pid !== s.id || q.unit !== u.id) bad(s.id, '연결 오류'); }); qs(s); }
 }
 const titles = Object.values(MS.passages).map(p => p.title); if (new Set(titles).size !== titles.length) bad('지문', '제목 중복');
 const O = MS.osslt, reading = ['news', 'info', 'dialogue', 'narrative'].reduce((a, k) => a + O[k].qs.length, 0), writing = O.writingA.qs.length + O.writingB.qs.length;
@@ -56,6 +57,7 @@ for (const s of specs) {
   if (MS.examSum(MS.examTally(A))[1] !== MS.examSum(MS.examTally(B))[1]) bad(w, '1회와 2회 총점이 다름');
   const often = {}; forms.forEach(p => p.parts[p.parts.length - 1].essays.forEach(e => { often[e.q] = (often[e.q] || 0) + 1; })); if (Math.max(...Object.values(often)) > 4) bad(w, '같은 글쓰기 문제가 너무 자주 나옴');
   forms.forEach((p, n) => { const l = p.parts[p.parts.length - 1].essays, k = s.type === 'unit' ? 1 : s.type === 'mid' ? 2 : s.g === 12 ? 4 : 3; if (l.length !== k || new Set(l.map(e => e.q)).size !== k) bad(w, (n + 1) + '회 글쓰기 문제 ' + l.length); });
+  if (forms.some(p => p.parts.some(x => MS.units.some(u => u.more.some(m => m.lv === 'book' && m.id === x.pid))))) bad(w, '수업 작품이 시험에 나옴');
   for (const p of [...forms, ...Array.from({ length: 15 }, () => MS.examPaper({ ...s, n: null }))]) {
     if (new Set(ids(p)).size !== ids(p).length) bad(w, '한 시험지에 같은 문제');
     p.parts.forEach(x => (x.items || []).forEach(q => { plain(q.q, w); both(q.explain, w); if (new Set(q.choices).size !== 4 || !(q.answer >= 0)) bad(w, '보기 ' + q.q); }));

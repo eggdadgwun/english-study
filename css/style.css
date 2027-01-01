@@ -162,7 +162,7 @@ blockquote{font-family:Georgia,serif;font-size:1.12em;margin:10px 0;padding:6px 
 @media(max-width:480px){nav{gap:2px}nav a{font-size:.7em;padding:4px 0}}
 .picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}.picker button{text-align:left;padding:8px 12px;line-height:1.35}.picker small{display:block;color:var(--muted);font-size:.78em}.picker .on{border-color:var(--accent);background:#fff0ee}
 @media(max-width:700px){.picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.levels{display:flex;gap:8px;margin:12px 0 0}.levels button{flex:1;padding:8px}.levels small{color:var(--muted)}.levels .on{border-color:var(--accent);background:#fff0ee}
+.levels{display:flex;gap:8px;margin:12px 0 0}.levels button{flex:1;padding:8px;word-break:keep-all}.levels small{color:var(--muted)}.levels .on{border-color:var(--accent);background:#fff0ee}
 /* 단어 카드와 게임 */
 .flash.open{min-height:0}.flash .ko{display:block}.tipbox{background:#f3ecff;border:2px solid #dcc9f7;border-radius:16px;padding:10px 14px;margin:12px 0;text-align:left}.tipbox p{margin:4px 0 0}.flash h5{text-align:left;font-size:1em;margin:14px 0 4px}
 .exs{list-style:none;counter-reset:e;margin:0;padding:0;text-align:left}.exs li{counter-increment:e;display:flex;gap:10px;align-items:center;background:#fff6d6;border-radius:14px;padding:8px 12px;margin:6px 0}.exs li::before{content:counter(e);font-weight:800;color:#8a5a00}.exs li>span{flex:1;min-width:0}.exs button{padding:4px 9px;box-shadow:none;flex:none}.looks{margin:4px 0;padding-left:22px;text-align:left}.looks li{margin:4px 0}
