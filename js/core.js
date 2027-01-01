@@ -75,6 +75,18 @@
     const s = read(rest.join('\n'), { id: u.id + '.' + (u.more.length + 2) });
     s.lv = lv || ''; s.qs.forEach(q => { q.unit = u.id; }); u.more.push(s);
   });
+  /* 마인드맵: 쓰는 형식은 js/content/maps.js 맨 위에 있습니다. */
+  MS.maps = {};
+  MS.addMaps = text => text.split(/\n(?=@ )/).filter(s => s.trim()).forEach(t => {
+    const [head, ...rest] = t.trim().split('\n'), id = head.slice(2).trim(), m = MS.maps[id] = { 1: [], 2: [], G: [], steps: [] };
+    for (const line of rest.map(s => s.trim()).filter(Boolean)) {
+      const k = line[0], v = line.slice(2).trim();
+      if (!/^[12GEQSA] /.test(line)) throw new Error(id + ' 마인드맵에서 알 수 없는 줄: ' + line);
+      if (k === 'S') m.steps.push(two(v));
+      else if (k === 'E' || k === 'Q' || k === 'A') m[{ E: 'text', Q: 'ask', A: 'answer' }[k]] = v;
+      else { const [b, ex] = v.split(' > '); m[k].push({ t: two(b), ex: (ex || '').trim() }); }
+    }
+  });
   /* 단원의 지문 묶음 전체. 첫 지문은 단원 자체 */
   MS.sets = u => [u, ...u.more];
   MS.unit = id => MS.units.find(u => u.id === id);
